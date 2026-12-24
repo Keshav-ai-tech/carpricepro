@@ -46,99 +46,87 @@ const logoMap: Record<string, string> = {
   mini: miniLogo, maserati: maseratiLogo, isuzu: isuzuLogo, force: forceLogo,
 };
 
-const AllBrands = () => {
+const AllBrands: React.FC = () => {
   useScrollToTop();
   useCanonical("/brands");
+
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: "#ffffff", color: "#0a0a0a" }}>
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0B1220]">
       <Navbar />
 
-      <main className="flex-grow car-container" style={{ paddingTop: 130, paddingBottom: 100 }}>
-        {/* Hero */}
-        <div style={{ marginBottom: 48 }}>
-          <span className="label-pill mb-4">Brand Directory</span>
-          <h1 className="serif-display mt-5" style={{ fontSize: "clamp(44px, 6vw, 72px)", letterSpacing: "-2px", lineHeight: 1.05, color: "#0a0a0a" }}>
-            Cars We Value
-          </h1>
-          <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 17, color: "#666", fontWeight: 300, marginTop: 18, maxWidth: 560 }}>
-            Instant valuations for all major Indian and international car brands.
-          </p>
-        </div>
-
-        {/* Filter pills row (visual only) */}
-        <div className="flex flex-wrap gap-3 mb-12" style={{ borderBottom: "1px solid #e8e4de", paddingBottom: 24 }}>
-          {["All Brands", "Hatchback", "Sedan", "SUV", "Petrol", "Diesel"].map((p, i) => (
-            <span
-              key={p}
-              style={{
-                padding: "8px 22px",
-                borderRadius: 50,
-                fontFamily: "'DM Sans', sans-serif",
-                fontSize: 14,
-                background: i === 0 ? "rgba(255,87,34,0.04)" : "#ffffff",
-                border: i === 0 ? "1px solid #FF5722" : "1px solid #e8e4de",
-                color: i === 0 ? "#FF5722" : "#444",
-                cursor: "default",
-              }}
-            >
-              {p}
+      <main className="flex-grow">
+        <section className="pt-32 pb-16 bg-[#0B1220] text-[#F8FAFC] studio-grid-dark">
+          <div className="car-container">
+            <span className="eyebrow-dark">
+              <span className="w-2 h-2 rounded-full bg-[#FF9700]" />
+              Brand Directory
             </span>
-          ))}
-        </div>
+            <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white mt-3">
+              Supported Car <span className="text-[#FF9700]">Brands</span>
+            </h1>
+            <p className="text-base sm:text-lg text-[#94A3B8] mt-4 max-w-2xl leading-relaxed">
+              Instant valuations across all {carMakes.length} supported domestic and international
+              manufacturers.
+            </p>
+          </div>
+        </section>
 
-        {/* Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-7">
-          {carMakes.map((make) => (
-            <Link to="/" key={make.id} className="group block text-center" aria-label={`Value your ${make.name}`}>
-              <div
-                className="overflow-hidden mx-auto flex items-center justify-center"
-                style={{
-                  borderRadius: 8,
-                  aspectRatio: "3/4",
-                  background: "#f8f6f2",
-                  transition: "background 0.3s ease",
-                }}
-              >
-                <img
-                  src={logoMap[make.id] || marutiLogo}
-                  alt={`${make.name} logo`}
-                  className="object-contain transition-transform duration-500 group-hover:scale-110"
-                  style={{ maxWidth: "55%", maxHeight: "55%" }}
-                  loading="lazy"
-                />
-              </div>
-              <h3
-                className="serif-display mt-5 transition-colors"
-                style={{ fontSize: 18, color: "#0a0a0a" }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = "#FF5722")}
-                onMouseLeave={(e) => (e.currentTarget.style.color = "#0a0a0a")}
-              >
-                {make.name}
-              </h3>
-              <div className="flex justify-center gap-2 mt-2">
-                <span style={{ padding: "3px 10px", borderRadius: 50, border: "1px solid #e8e4de", fontFamily: "'DM Sans', sans-serif", fontSize: 11, color: "#666" }}>
-                  Brand
+        <section className="py-14 md:py-20 bg-[#F8FAFC]">
+          <div className="car-container">
+            <div className="flex flex-wrap gap-2.5 mb-12 pb-6 border-b border-[#E2E8F0]">
+              {["All Brands", "Hatchback", "Sedan", "SUV", "Petrol", "Diesel"].map((p, i) => (
+                <span
+                  key={p}
+                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium border ${
+                    i === 0
+                      ? "bg-[#0847F5]/10 border-[#0847F5] text-[#0847F5]"
+                      : "bg-white border-[#E2E8F0] text-[#475569]"
+                  }`}
+                >
+                  {p}
                 </span>
-              </div>
-              <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 14, color: "#FF5722", fontWeight: 500, marginTop: 6 }}>
-                Value Now →
-              </p>
-            </Link>
-          ))}
-        </div>
+              ))}
+            </div>
 
-        {/* CTA */}
-        <div className="text-center" style={{ marginTop: 100, paddingTop: 60, borderTop: "1px solid #e8e4de" }}>
-          <h2 className="serif-display" style={{ fontSize: "clamp(28px, 4vw, 40px)", color: "#0a0a0a", lineHeight: 1.15 }}>
-            Ready to value your car?
-          </h2>
-          <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 16, color: "#666", fontWeight: 300, marginTop: 14, maxWidth: 480, marginLeft: "auto", marginRight: "auto" }}>
-            Get an instant valuation built on real-time market trends, condition, and location data.
-          </p>
-          <Link to="/" className="btn-gradient mt-8" style={{ padding: "14px 32px" }}>
-            Get Car Valuation <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+              {carMakes.map((make) => (
+                <Link
+                  to="/"
+                  key={make.id}
+                  className="group block text-center rounded-2xl bg-white border border-[#E2E8F0] p-5 transition-all duration-200 hover:border-[#0847F5] hover:shadow-[0_18px_40px_-24px_rgba(8,71,245,0.28)]"
+                  aria-label={`Value your ${make.name}`}
+                >
+                  <div className="overflow-hidden mx-auto flex items-center justify-center rounded-xl aspect-[4/3] bg-[#F8FAFC] p-4">
+                    <img
+                      src={logoMap[make.id] || marutiLogo}
+                      alt={`${make.name} logo`}
+                      className="object-contain max-w-[65%] max-h-[65%] transition-transform duration-300 group-hover:scale-110"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 className="font-heading text-base font-semibold text-[#0B1220] group-hover:text-[#0847F5] mt-4 transition-colors">
+                    {make.name}
+                  </h3>
+                  <p className="text-xs font-medium text-[#FF9700] mt-1.5">Value Now →</p>
+                </Link>
+              ))}
+            </div>
+
+            <div className="text-center mt-20 pt-14 border-t border-[#E2E8F0]">
+              <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#0B1220]">
+                Ready to value your car?
+              </h2>
+              <p className="text-[#475569] text-base mt-3 max-w-md mx-auto">
+                Configure your vehicle&apos;s brand, model, mileage, and condition in three fast
+                steps.
+              </p>
+              <Link to="/" className="btn-racing mt-7 inline-flex">
+                <span>Get Car Valuation</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </section>
       </main>
 
       <Footer />

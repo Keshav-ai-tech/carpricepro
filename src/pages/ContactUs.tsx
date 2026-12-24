@@ -4,12 +4,11 @@ import Footer from "@/components/Footer";
 import { useToast } from "@/hooks/use-toast";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
 import { useCanonical } from "@/hooks/useCanonical";
-import expertPortrait from "@/assets/redesign/expert-portrait.jpg";
-import { Loader2 } from "lucide-react";
+import { Clock, Loader2, Mail, MapPin, Phone, Send } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { validateContactSubmission, CONTACT_LIMITS } from "@/lib/formValidation";
 
-const ContactUs = () => {
+const ContactUs: React.FC = () => {
   useScrollToTop();
   useCanonical("/contact");
   const { toast } = useToast();
@@ -46,97 +45,197 @@ const ContactUs = () => {
       setFormData({ name: "", email: "", phone: "", message: "" });
     } catch (err) {
       console.error("Contact submit error:", err);
-      toast({ title: "Failed to send", description: "Please try again later.", variant: "destructive" });
+      toast({
+        title: "Failed to send",
+        description: "Please try again later.",
+        variant: "destructive",
+      });
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const inputStyle: React.CSSProperties = {
-    width: "100%", background: "transparent", border: "none", borderBottom: "1.5px solid #e8e4de",
-    borderRadius: 0, padding: "12px 0", fontFamily: "'DM Sans', sans-serif", fontSize: 15, color: "#0a0a0a", outline: "none",
-  };
+  const inputClass =
+    "w-full bg-white border-[1.5px] border-[#CBD5E1] rounded-xl px-4 py-3 text-sm sm:text-base text-[#0B1220] placeholder:text-[#94A3B8] focus:border-[#0847F5] focus:outline-none focus:ring-2 focus:ring-[#0847F5]/15 transition";
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: "#ffffff", color: "#0a0a0a" }}>
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0B1220]">
       <Navbar />
-      <main className="flex-grow" style={{ paddingTop: 130, paddingBottom: 100 }}>
-        <div className="car-container">
-          <h1 className="serif-display" style={{ fontSize: "clamp(44px, 6vw, 72px)", letterSpacing: "-2px", lineHeight: 1.05, color: "#0a0a0a" }}>
-            Contact <span className="gradient-orange-text">CarPricePro</span>
-          </h1>
-          <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 17, color: "#666", fontWeight: 300, marginTop: 18, maxWidth: 540 }}>
-            Questions, feedback, or partnership inquiries — we'd love to hear from you.
-          </p>
 
-          <div className="grid lg:grid-cols-2 gap-16 mt-16">
-            {/* Left — info */}
-            <div>
-              <div className="overflow-hidden" style={{ borderRadius: 8, aspectRatio: "3/4", maxWidth: 360 }}>
-                <img src={expertPortrait} alt="Keshav Sharma" className="w-full h-full object-cover" loading="lazy" decoding="async" />
-              </div>
-              <div className="serif-display" style={{ fontSize: 22, color: "#0a0a0a", marginTop: 20 }}>Keshav Sharma</div>
-              <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 14, color: "#999", marginTop: 4 }}>Founder & Lead Analyst</div>
-              <a href="tel:+919888246148" className="btn-dark mt-5" style={{ padding: "12px 24px", fontSize: 14 }}>
-                Contact Keshav
-              </a>
+      <main className="flex-grow">
+        <section className="pt-32 pb-16 bg-[#0B1220] text-[#F8FAFC] studio-grid-dark">
+          <div className="car-container">
+            <span className="eyebrow-dark">
+              <span className="w-2 h-2 rounded-full bg-[#FF9700]" />
+              Get In Touch
+            </span>
+            <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white mt-3">
+              Contact <span className="text-[#FF9700]">CarPricePro</span>
+            </h1>
+            <p className="text-base sm:text-lg text-[#94A3B8] mt-4 max-w-xl leading-relaxed">
+              Questions, valuation queries, or partnership inquiries — reach out directly and our
+              team will respond promptly.
+            </p>
+          </div>
+        </section>
 
-              <div style={{ borderTop: "1px solid #e8e4de", marginTop: 36, paddingTop: 28 }} className="space-y-4">
-                {[
-                  { l: "📍", t: "South City, Ludhiana, Punjab, India" },
-                  { l: "📞", t: "+91 98882 46148 · +91 98881 24226" },
-                  { l: "✉", t: "info.carpricepro555@gmail.com" },
-                  { l: "🕐", t: "Mon–Sat, 9:00 AM – 7:00 PM" },
-                ].map((row) => (
-                  <div key={row.t} style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 15, color: "#666" }}>
-                    <span style={{ marginRight: 12 }}>{row.l}</span>{row.t}
+        <section className="py-16 md:py-20 bg-[#F8FAFC]">
+          <div className="car-container grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            {/* Left — Contact details card */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="rounded-2xl bg-white border border-[#E2E8F0] p-6 sm:p-8 shadow-sm">
+                <span className="eyebrow-light">Contact Details</span>
+                <h2 className="font-heading text-xl font-bold text-[#0B1220] mt-1.5 mb-5">
+                  Reach CarPricePro Directly
+                </h2>
+
+                <div className="border-t border-[#E2E8F0] pt-5 space-y-3.5 text-sm text-[#475569]">
+                  <div className="flex items-start gap-3">
+                    <MapPin className="w-4 h-4 text-[#0847F5] shrink-0 mt-0.5" />
+                    <span>South City, Ludhiana, Punjab, India</span>
                   </div>
-                ))}
+                  <div className="flex items-start gap-3 tabular-nums">
+                    <Phone className="w-4 h-4 text-[#0847F5] shrink-0 mt-0.5" />
+                    <span>+91 98882 46148 · +91 98881 24226</span>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Mail className="w-4 h-4 text-[#0847F5] shrink-0 mt-0.5" />
+                    <span>info.carpricepro555@gmail.com</span>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Clock className="w-4 h-4 text-[#0847F5] shrink-0 mt-0.5" />
+                    <span>Mon–Sat, 9:00 AM – 7:00 PM</span>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Right — form */}
-            <form onSubmit={handleSubmit}>
-              <p className="eyebrow" style={{ marginBottom: 28 }}>Send a Message</p>
-              <div className="space-y-7">
+            {/* Right — Form */}
+            <div className="lg:col-span-7">
+              <form
+                onSubmit={handleSubmit}
+                className="rounded-2xl bg-white border border-[#E2E8F0] p-6 sm:p-10 shadow-[0_24px_60px_-24px_rgba(11,18,32,0.1)] space-y-6"
+              >
                 <div>
-                  <label className="editorial-label">Your Name</label>
-                  <input name="name" maxLength={CONTACT_LIMITS.NAME_MAX} value={formData.name} onChange={handleChange} placeholder="John Doe" required disabled={isSubmitting} style={inputStyle} />
+                  <span className="eyebrow-light">Send a Message</span>
+                  <h2 className="font-heading text-2xl font-bold text-[#0B1220] mt-1.5">
+                    We&apos;d Love to Hear From You
+                  </h2>
                 </div>
-                <div>
-                  <label className="editorial-label">Email Address</label>
-                  <input type="email" name="email" maxLength={CONTACT_LIMITS.EMAIL_MAX} value={formData.email} onChange={handleChange} placeholder="john@example.com" required disabled={isSubmitting} style={inputStyle} />
+
+                <div className="space-y-5">
+                  <div>
+                    <label
+                      htmlFor="contact-name"
+                      className="block font-heading text-xs font-semibold uppercase tracking-wider text-[#0B1220] mb-2"
+                    >
+                      Your Name
+                    </label>
+                    <input
+                      id="contact-name"
+                      name="name"
+                      maxLength={CONTACT_LIMITS.NAME_MAX}
+                      value={formData.name}
+                      onChange={handleChange}
+                      placeholder="John Doe"
+                      required
+                      disabled={isSubmitting}
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-5">
+                    <div>
+                      <label
+                        htmlFor="contact-email"
+                        className="block font-heading text-xs font-semibold uppercase tracking-wider text-[#0B1220] mb-2"
+                      >
+                        Email Address
+                      </label>
+                      <input
+                        id="contact-email"
+                        type="email"
+                        name="email"
+                        maxLength={CONTACT_LIMITS.EMAIL_MAX}
+                        value={formData.email}
+                        onChange={handleChange}
+                        placeholder="john@example.com"
+                        required
+                        disabled={isSubmitting}
+                        className={inputClass}
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="contact-phone"
+                        className="block font-heading text-xs font-semibold uppercase tracking-wider text-[#0B1220] mb-2"
+                      >
+                        Your Phone
+                      </label>
+                      <input
+                        id="contact-phone"
+                        name="phone"
+                        maxLength={CONTACT_LIMITS.PHONE_MAX}
+                        value={formData.phone}
+                        onChange={handleChange}
+                        placeholder="+91 98765 43210"
+                        required
+                        disabled={isSubmitting}
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="contact-message"
+                      className="block font-heading text-xs font-semibold uppercase tracking-wider text-[#0B1220] mb-2"
+                    >
+                      Your Message
+                    </label>
+                    <textarea
+                      id="contact-message"
+                      name="message"
+                      maxLength={CONTACT_LIMITS.MESSAGE_MAX}
+                      value={formData.message}
+                      onChange={handleChange}
+                      placeholder="How can we help?"
+                      rows={4}
+                      required
+                      disabled={isSubmitting}
+                      className={inputClass}
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="editorial-label">Your Phone</label>
-                  <input name="phone" maxLength={CONTACT_LIMITS.PHONE_MAX} value={formData.phone} onChange={handleChange} placeholder="+91 98765 43210" required disabled={isSubmitting} style={inputStyle} />
-                </div>
-                <div>
-                  <label className="editorial-label">Your Message</label>
-                  <textarea name="message" maxLength={CONTACT_LIMITS.MESSAGE_MAX} value={formData.message} onChange={handleChange} placeholder="How can we help?" rows={4} required disabled={isSubmitting} style={{ ...inputStyle, resize: "vertical" }} />
-                </div>
-                <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: "#999" }}>
-                  Your information stays private. We'll only use it to respond to your inquiry.
+
+                <p className="text-xs text-[#64748B]">
+                  Your information stays private. We&apos;ll only use it to respond to your inquiry.
                 </p>
+
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full inline-flex items-center justify-center gap-2"
-                  style={{
-                    background: "#0a0a0a", color: "#fff", borderRadius: 8, padding: 16,
-                    fontFamily: "'DM Sans', sans-serif", fontSize: 15, fontWeight: 500,
-                    transition: "background 0.3s ease",
-                  }}
-                  onMouseEnter={(e) => !isSubmitting && (e.currentTarget.style.background = "linear-gradient(135deg, #FF5722, #FFA726)")}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = "#0a0a0a")}
+                  className="btn-racing w-full py-3.5 text-base disabled:opacity-60"
                 >
-                  {isSubmitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending…</> : "Send Message →"}
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Sending…</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Send Message</span>
+                      <Send className="h-4 w-4" />
+                    </>
+                  )}
                 </button>
-              </div>
-            </form>
+              </form>
+            </div>
           </div>
-        </div>
+        </section>
       </main>
+
       <Footer />
     </div>
   );

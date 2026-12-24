@@ -32,44 +32,32 @@ const ptComponents: PortableTextComponents = {
   },
   block: {
     h2: ({ children }) => (
-      <h2 className="serif-display mt-12 mb-4" style={{ fontSize: 32, color: "#0a0a0a", lineHeight: 1.2 }}>
+      <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#0B1220] mt-12 mb-4 leading-tight">
         {children}
       </h2>
     ),
     h3: ({ children }) => (
-      <h3 className="serif-display mt-10 mb-3" style={{ fontSize: 24, color: "#0a0a0a", lineHeight: 1.3 }}>
+      <h3 className="font-heading font-semibold text-xl sm:text-2xl text-[#0B1220] mt-9 mb-3 leading-snug">
         {children}
       </h3>
     ),
     blockquote: ({ children }) => (
-      <blockquote
-        className="my-8 pl-6 italic"
-        style={{ borderLeft: "3px solid #FF5722", color: "#444", fontSize: 19 }}
-      >
+      <blockquote className="my-8 pl-6 italic border-l-[3px] border-[#0847F5] text-[#334155] text-lg">
         {children}
       </blockquote>
     ),
     normal: ({ children }) => (
-      <p
-        style={{
-          fontFamily: "'DM Sans', sans-serif",
-          fontSize: 17,
-          lineHeight: 1.8,
-          color: "#333",
-          fontWeight: 300,
-          marginBottom: 20,
-        }}
-      >
+      <p className="text-base sm:text-[17px] leading-[1.8] text-[#334155] mb-5">
         {children}
       </p>
     ),
   },
   list: {
     bullet: ({ children }) => (
-      <ul style={{ listStyle: "disc", paddingLeft: 24, marginBottom: 20, color: "#333" }}>{children}</ul>
+      <ul className="list-disc pl-6 mb-5 text-[#334155] space-y-1.5">{children}</ul>
     ),
     number: ({ children }) => (
-      <ol style={{ listStyle: "decimal", paddingLeft: 24, marginBottom: 20, color: "#333" }}>{children}</ol>
+      <ol className="list-decimal pl-6 mb-5 text-[#334155] space-y-1.5">{children}</ol>
     ),
   },
   marks: {
@@ -81,13 +69,13 @@ const ptComponents: PortableTextComponents = {
           href={safeHref}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ color: "#FF5722", textDecoration: "underline" }}
+          className="text-[#0847F5] underline hover:text-[#FF9700]"
         >
           {children}
         </a>
       );
     },
-    strong: ({ children }) => <strong style={{ color: "#0a0a0a" }}>{children}</strong>,
+    strong: ({ children }) => <strong className="text-[#0B1220] font-semibold">{children}</strong>,
   },
 };
 
@@ -166,32 +154,53 @@ const ArticleDetail = () => {
   }, [article]);
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: "#ffffff", color: "#0a0a0a" }}>
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0B1220]">
       <Navbar />
-      <main className="flex-grow" style={{ paddingTop: 110 }}>
-        <article className="car-container" style={{ maxWidth: 760, paddingBottom: 100 }}>
-          <Link
-            to="/articles"
-            className="flex items-center gap-2 mb-8 w-fit"
-            style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "#666" }}
-          >
-            <ArrowLeft className="w-4 h-4" /> All articles
-          </Link>
+      <main className="flex-grow">
+        <div className="pt-28 pb-10 bg-[#0B1220] text-[#F8FAFC] studio-grid-dark">
+          <div className="car-container max-w-4xl">
+            <Link
+              to="/articles"
+              className="inline-flex items-center gap-2 text-sm text-[#94A3B8] hover:text-white transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" /> All articles
+            </Link>
 
-          {isLoading && (
-            <div style={{ fontFamily: "'DM Sans', sans-serif", color: "#666" }}>Loading…</div>
-          )}
+            {article && (
+              <>
+                <span className="eyebrow-dark block mt-6">{article.category}</span>
+                <h1 className="font-heading text-3xl sm:text-5xl font-bold text-white mt-3 leading-tight">
+                  {article.title}
+                </h1>
+                <div className="flex items-center gap-3 mt-5 text-xs sm:text-sm text-[#94A3B8] tabular-nums">
+                  <span>{article.author || "Keshav Sharma"}</span>
+                  <span>·</span>
+                  <span>{formatDate(article.publishedAt)}</span>
+                  {article.readTime && (
+                    <>
+                      <span>·</span>
+                      <span>{article.readTime}</span>
+                    </>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        <article className="car-container max-w-4xl py-12 pb-20">
+          {isLoading && <div className="text-[#475569]">Loading…</div>}
 
           {error && (
-            <div style={{ fontFamily: "'DM Sans', sans-serif", color: "#c00" }}>
-              Couldn't load this article. Please try again later.
+            <div className="text-[#DC2626]">
+              Couldn&apos;t load this article. Please try again later.
             </div>
           )}
 
           {!isLoading && !error && !article && (
-            <div style={{ fontFamily: "'DM Sans', sans-serif", color: "#666" }}>
+            <div className="text-[#475569]">
               Article not found.{" "}
-              <Link to="/articles" style={{ color: "#FF5722" }}>
+              <Link to="/articles" className="text-[#0847F5] underline">
                 Back to all articles
               </Link>
             </div>
@@ -199,43 +208,13 @@ const ArticleDetail = () => {
 
           {article && (
             <>
-              <span className="eyebrow" style={{ display: "block", marginTop: 8 }}>{article.category}</span>
-              <h1
-                className="serif-display mt-4"
-                style={{
-                  fontSize: "clamp(36px, 5vw, 56px)",
-                  letterSpacing: "-1px",
-                  lineHeight: 1.1,
-                  color: "#0a0a0a",
-                }}
-              >
-                {article.title}
-              </h1>
-              <div
-                className="flex items-center gap-3 mt-5"
-                style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "#999" }}
-              >
-                <span>{article.author || "Keshav Sharma"}</span>
-                <span>·</span>
-                <span>{formatDate(article.publishedAt)}</span>
-                {article.readTime && (
-                  <>
-                    <span>·</span>
-                    <span>{article.readTime}</span>
-                  </>
-                )}
-              </div>
-
               {(() => {
                 const heroSrc =
                   article.mainImage && (article.mainImage as { asset?: unknown }).asset
                     ? urlFor(article.mainImage).width(1400).auto("format").url()
                     : getArticleFallbackImage(article.slug?.current);
                 return (
-                  <div
-                    className="mt-10 overflow-hidden"
-                    style={{ borderRadius: 12, aspectRatio: "16/9", background: "#f8f6f2" }}
-                  >
+                  <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] aspect-[16/9] bg-[#0B1220] shadow-sm">
                     <img
                       src={heroSrc}
                       alt={article.title}
@@ -250,20 +229,11 @@ const ArticleDetail = () => {
                 );
               })()}
 
-              <p
-                className="mt-10"
-                style={{
-                  fontFamily: "'DM Sans', sans-serif",
-                  fontSize: 20,
-                  lineHeight: 1.6,
-                  color: "#444",
-                  fontWeight: 300,
-                }}
-              >
+              <p className="mt-10 text-lg sm:text-xl leading-relaxed text-[#334155] font-medium">
                 {article.excerpt}
               </p>
 
-              <div className="mt-8">
+              <div className="mt-8 border-t border-[#E2E8F0] pt-8">
                 {Array.isArray(article.body) && (
                   <PortableText value={article.body as never} components={ptComponents} />
                 )}

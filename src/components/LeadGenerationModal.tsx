@@ -94,27 +94,27 @@ const LeadGenerationModal: React.FC<LeadGenerationModalProps> = ({ isOpen, onClo
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md max-w-[95vw] p-0 overflow-hidden rounded-xl">
+      <DialogContent className="sm:max-w-md max-w-[95vw] p-0 overflow-hidden rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 z-10 rounded-full bg-background/80 p-1.5 hover:bg-muted transition-colors"
+          className="absolute right-4 top-4 z-10 rounded-full bg-white/15 text-white p-1.5 hover:bg-white/25 transition-colors"
           aria-label="Close"
         >
           <X className="h-4 w-4" />
         </button>
 
         {/* Header Section */}
-        <div className="bg-gradient-to-r from-primary to-primary/80 px-6 py-6 text-primary-foreground">
+        <div className="bg-[#0B1220] px-6 py-6 text-[#F8FAFC] border-b border-white/10">
           <div className="flex items-center gap-3 mb-3">
-            <div className="p-2 bg-primary-foreground/20 rounded-full">
-              <Car className="h-6 w-6" />
+            <div className="p-2.5 bg-[#0847F5]/20 border border-[#0847F5]/40 text-[#FF9700] rounded-xl">
+              <Car className="h-5 w-5" />
             </div>
-            <DialogTitle className="text-xl font-bold leading-tight">
+            <DialogTitle className="font-heading text-xl font-bold leading-tight text-white">
               Dealers Are Actively Looking for Your Car
             </DialogTitle>
           </div>
-          <p className="text-sm text-primary-foreground/90">
+          <p className="text-sm text-[#94A3B8]">
             Get real price offers from verified dealers in your area — free and with no obligation.
           </p>
         </div>
@@ -199,7 +199,7 @@ const LeadGenerationModal: React.FC<LeadGenerationModalProps> = ({ isOpen, onClo
             {/* Submit Button */}
             <Button
               type="submit"
-              className="w-full h-12 text-base font-semibold"
+              className="w-full h-12 rounded-full text-base font-heading font-semibold bg-[#FF9700] hover:bg-[#FFA624] text-[#0B1220] shadow-[0_10px_26px_-10px_rgba(255,151,0,0.55)]"
               disabled={isSubmitting}
             >
               {isSubmitting ? "Submitting..." : "Get Offers"}

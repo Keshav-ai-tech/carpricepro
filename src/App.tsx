@@ -10,6 +10,8 @@ const ContactUs = lazy(() => import("./pages/ContactUs"));
 const AllBrands = lazy(() => import("./pages/AllBrands"));
 const Articles = lazy(() => import("./pages/Articles"));
 const ArticleDetail = lazy(() => import("./pages/ArticleDetail"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const TermsOfService = lazy(() => import("./pages/TermsOfService"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient({
@@ -27,7 +29,7 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <BrowserRouter>
-        <Suspense fallback={<div style={{ minHeight: "100vh", background: "#fff" }} />}>
+        <Suspense fallback={<div style={{ minHeight: "100vh", background: "#0B1220" }} />}>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/about" element={<AboutUs />} />
@@ -35,6 +37,8 @@ const App = () => (
             <Route path="/brands" element={<AllBrands />} />
             <Route path="/articles" element={<Articles />} />
             <Route path="/articles/:slug" element={<ArticleDetail />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<TermsOfService />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

@@ -156,104 +156,74 @@ const Articles = () => {
   const rest = filtered.slice(1);
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: "#ffffff", color: "#0a0a0a" }}>
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0B1220]">
       <Navbar />
-      <main className="flex-grow" style={{ paddingTop: 110 }}>
-        {/* Hero */}
-        <section
-          className="car-container text-center"
-          style={{ paddingBottom: 60, borderBottom: "1px solid #e8e4de" }}
-        >
-          <span className="label-pill mb-4">The Journal</span>
-          <h1
-            ref={head.ref}
-            className={`serif-display ${head.className}`}
-            style={{
-              fontSize: "clamp(48px, 7vw, 84px)",
-              letterSpacing: "-2px",
-              lineHeight: 1.05,
-              color: "#0a0a0a",
-              marginTop: 18,
-            }}
-          >
-            Articles & <span className="gradient-orange-text">Insights</span>
-          </h1>
-          <p
-            style={{
-              fontFamily: "'DM Sans', sans-serif",
-              fontSize: 18,
-              color: "#666",
-              fontWeight: 300,
-              lineHeight: 1.7,
-              maxWidth: 600,
-              margin: "24px auto 0",
-            }}
-          >
-            Honest, research-backed guides on buying, selling and valuing cars in India — written by people who actually
-            do this every day.
-          </p>
-
-          {/* Search */}
-          <div className="mt-10 max-w-xl mx-auto">
-            <div
-              className="flex items-center gap-3"
-              style={{
-                background: "#f8f6f2",
-                border: "1px solid #e8e4de",
-                borderRadius: 50,
-                padding: "10px 18px",
-              }}
+      <main className="flex-grow">
+        {/* Dark studio hero */}
+        <section className="pt-32 pb-16 bg-[#0B1220] text-[#F8FAFC] studio-grid-dark">
+          <div className="car-container text-center max-w-3xl mx-auto">
+            <span className="eyebrow-dark justify-center">
+              <span className="w-2 h-2 rounded-full bg-[#FF9700]" />
+              The Journal
+            </span>
+            <h1
+              ref={head.ref}
+              className={`font-heading text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white mt-4 leading-[1.06] ${head.className}`}
             >
-              <Search className="w-4 h-4" style={{ color: "#999" }} />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search articles…"
-                className="flex-1 bg-transparent outline-none"
-                style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 14, color: "#0a0a0a" }}
-              />
-            </div>
-          </div>
+              Articles &amp; <span className="text-[#FF9700]">Insights</span>
+            </h1>
+            <p className="text-base sm:text-lg text-[#94A3B8] mt-4 max-w-2xl mx-auto leading-relaxed">
+              Research-backed guides on buying, selling, and understanding car resale values in
+              India.
+            </p>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-            {CATEGORIES.map((c) => {
-              const isActive = active === c;
-              return (
-                <button
-                  key={c}
-                  onClick={() => setActive(c)}
-                  style={{
-                    fontFamily: "'DM Sans', sans-serif",
-                    fontSize: 13,
-                    padding: "8px 16px",
-                    borderRadius: 50,
-                    border: `1px solid ${isActive ? "#FF5722" : "#e8e4de"}`,
-                    background: isActive ? "#FF5722" : "transparent",
-                    color: isActive ? "#fff" : "#666",
-                    transition: "all 0.2s ease",
-                    cursor: "pointer",
-                  }}
-                >
-                  {c}
-                </button>
-              );
-            })}
+            {/* Search */}
+            <div className="mt-8 max-w-xl mx-auto">
+              <div className="flex items-center gap-3 bg-[#172337] border border-white/15 rounded-full px-5 py-3 focus-within:border-[#0847F5]">
+                <Search className="w-4 h-4 text-[#94A3B8]" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search articles…"
+                  className="flex-1 bg-transparent outline-none text-sm text-white placeholder:text-[#94A3B8]"
+                />
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+              {CATEGORIES.map((c) => {
+                const isActive = active === c;
+                return (
+                  <button
+                    key={c}
+                    onClick={() => setActive(c)}
+                    className={`text-xs sm:text-sm font-medium px-4 py-2 rounded-full border transition ${
+                      isActive
+                        ? "bg-[#FF9700] border-[#FF9700] text-[#0B1220] font-semibold"
+                        : "bg-[#172337]/60 border-white/15 text-[#94A3B8] hover:text-white hover:border-[#0847F5]"
+                    }`}
+                  >
+                    {c}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </section>
 
         {/* Featured */}
         {featured && (
-          <section style={{ padding: "80px 0 40px" }}>
+          <section className="py-14 md:py-16 bg-[#F8FAFC]">
             <div className="car-container">
               <Link
                 to={`/articles/${featured.slug}`}
-                className="group grid lg:grid-cols-[1.2fr_1fr] gap-12 items-center"
+                className="group grid lg:grid-cols-[1.15fr_1fr] gap-8 lg:gap-12 items-center rounded-2xl bg-white border border-[#E2E8F0] p-6 sm:p-8 shadow-sm hover:border-[#0847F5] transition"
               >
-                <div className="overflow-hidden" style={{ borderRadius: 12, aspectRatio: "4/3", background: "#f8f6f2" }}>
+                <div className="overflow-hidden rounded-xl aspect-[4/3] bg-[#0B1220]">
                   <img
                     src={featured.img}
                     alt={featured.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     width={1200}
                     height={900}
                     decoding="async"
@@ -263,39 +233,19 @@ const Articles = () => {
                   />
                 </div>
                 <div>
-                  <span className="eyebrow">Featured · {featured.category}</span>
-                  <h2
-                    className="serif-display mt-5 transition-colors"
-                    style={{ fontSize: "clamp(32px, 4vw, 48px)", color: "#0a0a0a", lineHeight: 1.15 }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = "#FF5722")}
-                    onMouseLeave={(e) => (e.currentTarget.style.color = "#0a0a0a")}
-                  >
+                  <span className="eyebrow-light">Featured · {featured.category}</span>
+                  <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0B1220] group-hover:text-[#0847F5] transition-colors mt-3 leading-tight">
                     {featured.title}
                   </h2>
-                  <p
-                    style={{
-                      fontFamily: "'DM Sans', sans-serif",
-                      fontSize: 17,
-                      color: "#666",
-                      fontWeight: 300,
-                      lineHeight: 1.75,
-                      marginTop: 18,
-                    }}
-                  >
+                  <p className="text-[#475569] text-base leading-relaxed mt-4">
                     {featured.excerpt}
                   </p>
-                  <div
-                    className="flex items-center gap-4 mt-7"
-                    style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "#999" }}
-                  >
+                  <div className="flex items-center gap-3 mt-6 text-xs text-[#64748B] tabular-nums">
                     <span>{featured.date}</span>
                     <span>·</span>
                     <span>{featured.readTime}</span>
                   </div>
-                  <span
-                    className="inline-flex items-center gap-2 mt-7"
-                    style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 14, color: "#FF5722", fontWeight: 500 }}
-                  >
+                  <span className="inline-flex items-center gap-2 mt-6 text-sm font-semibold text-[#0847F5]">
                     Read article <ArrowUpRight className="w-4 h-4" />
                   </span>
                 </div>
@@ -305,52 +255,40 @@ const Articles = () => {
         )}
 
         {/* Grid */}
-        <section style={{ padding: "40px 0 100px" }}>
+        <section className="py-10 pb-20 bg-[#F8FAFC]">
           <div className="car-container">
-            <div
-              className="flex items-baseline justify-between mb-10"
-              style={{ borderTop: "1px solid #e8e4de", paddingTop: 30 }}
-            >
-              <span className="eyebrow">More articles</span>
-              <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: "#999" }}>
+            <div className="flex items-baseline justify-between mb-10 border-t border-[#E2E8F0] pt-8">
+              <span className="eyebrow-light">More articles</span>
+              <span className="text-xs font-medium text-[#64748B] tabular-nums">
                 {isLoading
                   ? "Loading…"
                   : `${filtered.length} article${filtered.length === 1 ? "" : "s"}`}
               </span>
             </div>
             {isLoading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-16">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i}>
-                    <div
-                      style={{
-                        aspectRatio: "4/5",
-                        background: "#f3efe9",
-                        borderRadius: 8,
-                        animation: "pulse 1.5s ease-in-out infinite",
-                      }}
-                    />
-                    <div style={{ height: 14, width: "40%", background: "#f3efe9", marginTop: 22, borderRadius: 4 }} />
-                    <div style={{ height: 22, width: "85%", background: "#f3efe9", marginTop: 12, borderRadius: 4 }} />
-                    <div style={{ height: 14, width: "95%", background: "#f3efe9", marginTop: 10, borderRadius: 4 }} />
+                  <div key={i} className="rounded-2xl bg-white border border-[#E2E8F0] p-4">
+                    <div className="aspect-[16/10] bg-[#E2E8F0] rounded-xl animate-pulse" />
+                    <div className="h-3.5 w-2/5 bg-[#E2E8F0] mt-5 rounded" />
+                    <div className="h-5 w-4/5 bg-[#E2E8F0] mt-3 rounded" />
+                    <div className="h-3.5 w-11/12 bg-[#E2E8F0] mt-2.5 rounded" />
                   </div>
                 ))}
               </div>
             ) : rest.length === 0 && !featured ? (
-              <div
-                className="text-center py-20"
-                style={{ fontFamily: "'DM Sans', sans-serif", color: "#666" }}
-              >
+              <div className="text-center py-20 text-[#64748B]">
                 No articles match your search.
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-16">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {rest.map((a) => (
-                  <Link key={a.id} to={`/articles/${a.slug}`} className="group block">
-                    <div
-                      className="overflow-hidden"
-                      style={{ aspectRatio: "4/5", background: "#f8f6f2", borderRadius: 8 }}
-                    >
+                  <Link
+                    key={a.id}
+                    to={`/articles/${a.slug}`}
+                    className="group block rounded-2xl bg-white border border-[#E2E8F0] p-5 hover:border-[#0847F5] transition shadow-sm"
+                  >
+                    <div className="overflow-hidden aspect-[16/10] bg-[#0B1220] rounded-xl">
                       <img
                         src={a.img}
                         alt={a.title}
@@ -358,41 +296,19 @@ const Articles = () => {
                         loading="lazy"
                         decoding="async"
                         width={800}
-                        height={1000}
+                        height={500}
                       />
                     </div>
-                    <p className="eyebrow" style={{ marginTop: 22, marginBottom: 10 }}>
+                    <p className="eyebrow-light mt-5 mb-2">
                       {a.category} · {a.date}
                     </p>
-                    <h3
-                      className="serif-display transition-colors"
-                      style={{ fontSize: 22, color: "#0a0a0a", lineHeight: 1.25 }}
-                      onMouseEnter={(e) => (e.currentTarget.style.color = "#FF5722")}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = "#0a0a0a")}
-                    >
+                    <h3 className="font-heading text-xl font-bold text-[#0B1220] group-hover:text-[#0847F5] transition-colors leading-snug">
                       {a.title}
                     </h3>
-                    <p
-                      style={{
-                        fontFamily: "'DM Sans', sans-serif",
-                        fontSize: 14,
-                        color: "#666",
-                        fontWeight: 300,
-                        lineHeight: 1.65,
-                        marginTop: 10,
-                      }}
-                    >
+                    <p className="text-sm text-[#475569] leading-relaxed mt-2.5 line-clamp-3">
                       {a.excerpt}
                     </p>
-                    <span
-                      style={{
-                        fontFamily: "'DM Sans', sans-serif",
-                        fontSize: 12,
-                        color: "#999",
-                        marginTop: 12,
-                        display: "inline-block",
-                      }}
-                    >
+                    <span className="text-xs text-[#64748B] mt-3 inline-block tabular-nums">
                       {a.readTime}
                     </span>
                   </Link>
@@ -403,27 +319,17 @@ const Articles = () => {
         </section>
 
         {/* CTA */}
-        <section style={{ background: "#f8f6f2", padding: "90px 0" }}>
+        <section className="bg-[#0B1220] text-[#F8FAFC] py-20">
           <div className="car-container text-center max-w-2xl mx-auto">
-            <h2
-              className="serif-display"
-              style={{ fontSize: "clamp(28px, 3.5vw, 40px)", color: "#0a0a0a", lineHeight: 1.2 }}
-            >
+            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-white leading-tight">
               Ready to know what your car is really worth?
             </h2>
-            <p
-              style={{
-                fontFamily: "'DM Sans', sans-serif",
-                fontSize: 16,
-                color: "#666",
-                fontWeight: 300,
-                marginTop: 16,
-              }}
-            >
-              Get an instant, data-backed valuation in under 60 seconds.
+            <p className="text-[#94A3B8] text-base mt-4">
+              Configure your vehicle details and get an instant, multi-factor estimate.
             </p>
-            <Link to="/" className="btn-gradient mt-8 inline-flex" style={{ padding: "14px 32px" }}>
-              Get Free Valuation <ArrowRight className="w-4 h-4" />
+            <Link to="/" className="btn-racing mt-8 inline-flex">
+              <span>Get Free Valuation</span>
+              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </section>

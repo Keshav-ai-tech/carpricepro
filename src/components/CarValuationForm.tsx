@@ -716,39 +716,42 @@ const CarValuationForm = () => {
 
   return (
     <form onSubmit={formHandler}>
-      <Card
-        style={{
-          background: "#ffffff",
-          border: "1px solid #e8e4de",
-          borderRadius: 12,
-          boxShadow: "none",
-        }}
-      >
-        <CardHeader style={{ borderBottom: "1px solid #e8e4de", padding: "34px 40px" }}>
-          <span className="eyebrow" style={{ display: "inline-block", marginBottom: 12 }}>
-            {isEditing ? "Edit Mode" : "Instant Valuation"}
-          </span>
-          <CardTitle className="serif-display" style={{ fontSize: 30, color: "#0a0a0a", letterSpacing: "-0.02em", fontWeight: 400, lineHeight: 1.1 }}>
-            {isEditing ? "Edit Car Details" : "Tell us about your car"}
+      <Card className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl shadow-[0_24px_60px_-24px_rgba(11,18,32,0.14)] overflow-hidden">
+        <CardHeader className="bg-[#0B1220] text-[#F8FAFC] border-b border-white/10 p-6 sm:px-10 sm:py-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+            <span className="eyebrow-dark">
+              <span className="w-2 h-2 rounded-full bg-[#FF9700]" />
+              {isEditing ? "Edit Mode" : "Instant Valuation"}
+            </span>
+            <span className="text-xs font-mono uppercase tracking-widest text-[#94A3B8] tabular-nums">
+              Step {step} / 03
+            </span>
+          </div>
+          <CardTitle className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            {isEditing ? "Edit Car Details" : "Tell Us About Your Car"}
           </CardTitle>
-          <CardDescription style={{ fontFamily: "'DM Sans', sans-serif", color: "#666", fontSize: 15, marginTop: 10, maxWidth: 540 }}>
+          <CardDescription className="text-[#94A3B8] text-sm sm:text-base mt-1.5 max-w-xl">
             {isEditing
               ? "Update your car details below. Your valuation will be recalculated automatically."
-              : "Three quick steps. Get an instant report with market comparisons."}
+              : "Three structured steps. Receive an estimated market value range and detailed report."}
           </CardDescription>
           {autoSaveMessage && (
-            <div className="flex items-center gap-2 text-sm mt-3" style={{ color: "#FF5722" }}>
+            <div className="flex items-center gap-2 text-xs sm:text-sm mt-3 text-[#FF9700] font-medium">
               <CheckCircle2 className="h-4 w-4" />
               {autoSaveMessage}
             </div>
           )}
         </CardHeader>
-        <CardContent style={{ padding: "32px 40px" }}>
+        <CardContent className="p-6 sm:p-10 bg-[#F8FAFC]">
           {/* Progress Indicator */}
           <div className="mb-7">
-            <div className="flex items-center justify-between text-sm mb-2.5">
-              <span className="font-medium text-foreground">Step {step} of 3</span>
-              <span className="text-muted-foreground">{Math.round((step / 3) * 100)}% Complete</span>
+            <div className="flex items-center justify-between text-xs sm:text-sm mb-2.5">
+              <span className="font-heading font-semibold text-[#0B1220] tabular-nums">
+                Step {step} of 3
+              </span>
+              <span className="font-medium text-[#0847F5] tabular-nums">
+                {Math.round((step / 3) * 100)}% Complete
+              </span>
             </div>
             <div className="valuation-progress-track w-full">
               <div
@@ -977,15 +980,15 @@ const CarValuationForm = () => {
                 </div>
               </div>
               
-              <div className="flex justify-between mt-6">
+              <div className="flex justify-between mt-8 pt-6 border-t border-[#E2E8F0]">
                 {isEditing && (
-                  <Button type="button" variant="outline" onClick={() => { setIsEditing(false); recalculateAndUpdate(); }}>
+                  <Button type="button" variant="outline" className="valuation-prev-btn" onClick={() => { setIsEditing(false); recalculateAndUpdate(); }}>
                     Back to Results
                   </Button>
                 )}
                 <div className={isEditing ? "" : "ml-auto"}>
                   {isEditing ? (
-                    <Button type="submit" className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-2.5 font-semibold">
+                    <Button type="submit" className="valuation-next-btn">
                       Update Valuation
                     </Button>
                   ) : (
@@ -1172,19 +1175,19 @@ const CarValuationForm = () => {
                 </div>
               </div>
               
-              <div className="flex justify-between mt-6">
+              <div className="flex justify-between mt-8 pt-6 border-t border-[#E2E8F0]">
                 {isEditing ? (
                   <>
-                    <Button type="button" variant="outline" onClick={() => { setIsEditing(false); recalculateAndUpdate(); }}>
+                    <Button type="button" variant="outline" className="valuation-prev-btn" onClick={() => { setIsEditing(false); recalculateAndUpdate(); }}>
                       Back to Results
                     </Button>
-                    <Button type="submit" className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-2.5 font-semibold">
+                    <Button type="submit" className="valuation-next-btn">
                       Update Valuation
                     </Button>
                   </>
                 ) : (
                   <>
-                    <Button type="button" onClick={previousStep} className="valuation-next-btn">
+                    <Button type="button" onClick={previousStep} className="valuation-prev-btn">
                       Previous Step
                     </Button>
                     <Button type="button" onClick={nextStep} className="valuation-next-btn">
@@ -1265,11 +1268,11 @@ const CarValuationForm = () => {
                   </div>
                 </div>
                 
-                <div className="flex items-center space-x-3 p-4 rounded-md bg-yellow-500/10 border border-yellow-500/30">
-                  <AlertCircle className="h-5 w-5 text-yellow-400 shrink-0" />
+                <div className="flex items-start space-x-3 p-4 rounded-xl bg-amber-50 border border-amber-200">
+                  <AlertCircle className="h-5 w-5 text-[#D97706] shrink-0 mt-0.5" />
                   <div>
                     <Label htmlFor="challanPending">
-                      <span className="font-medium text-foreground">Does your vehicle have any pending challans or fines?</span>
+                      <span className="font-medium text-[#0B1220]">Does your vehicle have any pending challans or fines?</span>
                     </Label>
                     <div className="flex items-center mt-2">
                       <Switch
@@ -1277,7 +1280,7 @@ const CarValuationForm = () => {
                         checked={challanPending}
                         onCheckedChange={setChallanPending}
                       />
-                      <span className="ml-2 text-sm text-muted-foreground">
+                      <span className="ml-2.5 text-sm text-[#475569]">
                         {challanPending ? "Yes, there are pending challans" : "No pending challans"}
                       </span>
                     </div>
@@ -1285,19 +1288,19 @@ const CarValuationForm = () => {
                 </div>
               </div>
               
-              <div className="flex justify-between mt-6">
+              <div className="flex justify-between mt-8 pt-6 border-t border-[#E2E8F0]">
                 {isEditing ? (
                   <>
-                    <Button type="button" variant="outline" onClick={() => { setIsEditing(false); recalculateAndUpdate(); }}>
+                    <Button type="button" variant="outline" className="valuation-prev-btn" onClick={() => { setIsEditing(false); recalculateAndUpdate(); }}>
                       Back to Results
                     </Button>
-                    <Button type="submit" className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-2.5 font-semibold">
+                    <Button type="submit" className="valuation-next-btn">
                       Update Valuation
                     </Button>
                   </>
                 ) : (
                   <>
-                    <Button type="button" onClick={previousStep} className="valuation-next-btn">
+                    <Button type="button" onClick={previousStep} className="valuation-prev-btn">
                       Previous Step
                     </Button>
                     <Button type="submit" className="valuation-next-btn">

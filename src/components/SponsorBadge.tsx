@@ -1,55 +1,39 @@
 import React from "react";
 
 /**
- * Compact sponsor-style badge: "Powered by Keshav Motors".
- * Dark pill, white text, subtle border + shadow. Rendered in the header
- * (desktop, via .sponsor-badge--header) or centred in the footer.
+ * Compact badge: "Powered by Keshav Motors".
  */
 const SponsorBadge = ({ className = "" }: { className?: string }) => (
   <span
     className={`sponsor-badge ${className}`}
     style={{
-      gap: 6,
-      height: 30,
-      padding: "0 12px",
-      borderRadius: 999,
-      background: "#0f0f0d",
-      border: "1px solid rgba(255,255,255,0.16)",
-      boxShadow: "0 2px 8px rgba(0,0,0,0.18)",
-      fontFamily: "'DM Sans', sans-serif",
-      fontSize: 11,
+      gap: 8,
+      height: 32,
+      padding: "0 14px",
+      borderRadius: 9999,
+      background: "#172337",
+      border: "1px solid rgba(148, 163, 184, 0.22)",
+      fontFamily: '"Space Grotesk", system-ui, sans-serif',
+      fontSize: 11.5,
       fontWeight: 500,
       letterSpacing: "0.01em",
       lineHeight: 1,
       whiteSpace: "nowrap",
       userSelect: "none",
-      transition: "border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease",
-    }}
-    onMouseEnter={(e) => {
-      const el = e.currentTarget;
-      el.style.borderColor = "rgba(255,87,34,0.55)";
-      el.style.boxShadow = "0 4px 14px rgba(0,0,0,0.26)";
-      el.style.transform = "translateY(-1px)";
-    }}
-    onMouseLeave={(e) => {
-      const el = e.currentTarget;
-      el.style.borderColor = "rgba(255,255,255,0.16)";
-      el.style.boxShadow = "0 2px 8px rgba(0,0,0,0.18)";
-      el.style.transform = "translateY(0)";
     }}
   >
     <span
       aria-hidden="true"
       style={{
-        width: 5,
-        height: 5,
+        width: 6,
+        height: 6,
         borderRadius: "50%",
-        background: "linear-gradient(135deg, #FF5722, #FFA726)",
+        backgroundColor: "#FF9700",
         flexShrink: 0,
       }}
     />
-    <span style={{ color: "#9a9a9a", fontWeight: 400 }}>
-      Powered by <span style={{ color: "#ffffff", fontWeight: 600 }}>Keshav Motors</span>
+    <span style={{ color: "#94A3B8", fontWeight: 400 }}>
+      Powered by <span style={{ color: "#F8FAFC", fontWeight: 600 }}>Keshav Motors</span>
     </span>
   </span>
 );
