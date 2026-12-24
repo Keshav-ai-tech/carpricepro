@@ -114,3 +114,28 @@ export function validateUpdatePayload(payload: unknown): PayloadValidationResult
 
   return { ok: true, id, sessionId: session_id, update: { ...update } };
 }
+
+/**
+ * Resolves the client IP safely from edge headers.
+ * Prefers gateway-set single-IP headers (`cf-connecting-ip`, `x-real-ip`)
+ * and falls back to the rightmost proxy-appended entry in `x-forwarded-for`
+ * so client-prepended spoofed IPs cannot bypass rate limits.
+ */
+export function extractTrustedClientIp(headers: { get(name: string): string | null }): string {
+  const cfIp = headers.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp;
+
+  const realIp = headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+
+  const forwarded = headers.get("x-forwarded-for");
+  if (forwarded) {
+    const parts = forwarded
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
+  }
+
+  return "unknown";
+}

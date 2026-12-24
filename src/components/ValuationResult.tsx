@@ -159,7 +159,7 @@ const ValuationResult = ({
     wrapper.style.padding = "32px";
     wrapper.style.background = "#ffffff";
     wrapper.style.color = "#0f172a";
-    wrapper.style.fontFamily = "'Outfit', system-ui, -apple-system, sans-serif";
+    wrapper.style.fontFamily = "'Inter', system-ui, -apple-system, sans-serif";
     wrapper.style.fontSize = "14px";
     wrapper.style.lineHeight = "1.5";
 
@@ -176,7 +176,7 @@ const ValuationResult = ({
 
     const breakdownHTML = valuationBreakdown ? `
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-top:20px;">
-        <h3 style="margin:0 0 12px;font-family:'Syne',sans-serif;font-size:18px;color:#0f172a;">Valuation Breakdown</h3>
+        <h3 style="margin:0 0 12px;font-family:'Space Grotesk',sans-serif;font-size:18px;color:#0B1220;">Valuation Breakdown</h3>
         ${row("Base Value", formatINR(valuationBreakdown.baseValue))}
         ${row("Age Impact", formatINR(valuationBreakdown.ageImpact), valuationBreakdown.ageImpact >= 0 ? "#16a34a" : "#dc2626")}
         ${row("Kilometers Impact", formatINR(valuationBreakdown.kilometersImpact), valuationBreakdown.kilometersImpact >= 0 ? "#16a34a" : "#dc2626")}
@@ -202,7 +202,7 @@ const ValuationResult = ({
 
     const comparablesHTML = comparables && comparables.length > 0 ? `
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-top:20px;">
-        <h3 style="margin:0 0 12px;font-family:'Syne',sans-serif;font-size:18px;color:#0f172a;">Comparable Listings</h3>
+        <h3 style="margin:0 0 12px;font-family:'Space Grotesk',sans-serif;font-size:18px;color:#0B1220;">Comparable Listings</h3>
         <table style="width:100%;border-collapse:collapse;font-size:13px;">
           <thead><tr style="background:#f1f5f9;">
             <th style="text-align:left;padding:8px;color:#475569;">Description</th>
@@ -341,9 +341,9 @@ const ValuationResult = ({
 
       doc.open();
       doc.write(`<!DOCTYPE html><html><head><title>${escapeHtml(make)} ${escapeHtml(model)} - Valuation Report</title>
-        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
         <style>
-          body{margin:0;padding:24px;background:#fff;font-family:'Outfit',sans-serif;color:#0f172a;}
+          body{margin:0;padding:24px;background:#fff;font-family:'Inter',system-ui,sans-serif;color:#0B1220;}
           @media print{body{padding:0;}}
         </style>
         </head><body>${wrapper.innerHTML}</body></html>`);

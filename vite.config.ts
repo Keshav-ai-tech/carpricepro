@@ -16,11 +16,18 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          "vendor-react": ["react", "react-dom", "react-router-dom"],
-          "vendor-supabase": ["@supabase/supabase-js"],
-          "vendor-sanity": ["@sanity/client", "@sanity/image-url", "@portabletext/react"],
-          "vendor-ui": ["lucide-react", "@tanstack/react-query"],
+        manualChunks(id) {
+          if (id.includes("/src/utils/carData")) return "car-data";
+          if (id.includes("node_modules/react-dom") || id.includes("node_modules/react-router-dom") || id.includes("node_modules/react/")) {
+            return "vendor-react";
+          }
+          if (id.includes("node_modules/@supabase/")) return "vendor-supabase";
+          if (id.includes("node_modules/@sanity/") || id.includes("node_modules/@portabletext/")) {
+            return "vendor-sanity";
+          }
+          if (id.includes("node_modules/lucide-react") || id.includes("node_modules/@tanstack/react-query")) {
+            return "vendor-ui";
+          }
         },
       },
     },

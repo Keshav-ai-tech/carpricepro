@@ -22,11 +22,11 @@ import {
 import SearchableSelect from "./SearchableSelect";
 import LeadGenerationModal from "./LeadGenerationModal";
 import { supabase, SESSION_ID } from "@/integrations/supabase/client";
-import { 
-  carMakes, 
-  getModelsByMake, 
-  states, 
-  getCitiesByState, 
+import {
+  carMakes,
+  getModelsByMake,
+  states,
+  getCitiesByState,
   getTrimsByModel,
   getVariantsByTrim,
   getFuelTypesByTrim,
@@ -87,7 +87,7 @@ const CarValuationForm = () => {
   const [step, setStep] = useState<number>(1);
   const [isEditing, setIsEditing] = useState(false);
   const [autoSaveMessage, setAutoSaveMessage] = useState<string | null>(null);
-  
+
   const [selectedMake, setSelectedMake] = useState<string>("");
   const [selectedModel, setSelectedModel] = useState<string>("");
   const [selectedTrim, setSelectedTrim] = useState<string>("");
@@ -96,7 +96,7 @@ const CarValuationForm = () => {
   const [fuelType, setFuelType] = useState<string>("");
   const [transmission, setTransmission] = useState<string>("");
   const [bodyType, setBodyType] = useState<string>("");
-  
+
   const [kilometers, setKilometers] = useState<string>("");
   const [kilometersDisplay, setKilometersDisplay] = useState<string>("");
   const [ownerNumber, setOwnerNumber] = useState<number>(1);
@@ -104,36 +104,37 @@ const CarValuationForm = () => {
   const [usageType, setUsageType] = useState<string>("daily");
   const [purchasePrice, setPurchasePrice] = useState<string>("");
   const [purchasePriceDisplay, setPurchasePriceDisplay] = useState<string>("");
-  
+
   const [accidentHistory, setAccidentHistory] = useState<boolean>(false);
   const [serviceRecords, setServiceRecords] = useState<boolean>(false);
   const [mechanicalIssues, setMechanicalIssues] = useState<boolean>(false);
   const [paintWork, setPaintWork] = useState<boolean>(false);
   const [dents, setDents] = useState<boolean>(false);
   const [additionalNotes, setAdditionalNotes] = useState<string>("");
-  
+
   const [registrationState, setRegistrationState] = useState<string>("");
   const [registrationCity, setRegistrationCity] = useState<string>("");
   const [registrationNumber, setRegistrationNumber] = useState<string>("");
   const [plateMeta, setPlateMeta] = useState<PlateMeta>(DEFAULT_PLATE_META);
   const [challanPending, setChallanPending] = useState<boolean>(false);
   const [insuranceType, setInsuranceType] = useState<string>("");
-  
+
   const [modelOptions, setModelOptions] = useState<CarModel[]>([]);
   const [trimOptions, setTrimOptions] = useState<CarTrim[]>([]);
   const [variantOptions, setVariantOptions] = useState<CarVariant[]>([]);
   const [cityOptions, setCityOptions] = useState<City[]>([]);
-  
+
   const [errors, setErrors] = useState<Record<string, string>>({});
-  
+
   const [valuationResult, setValuationResult] = useState<ValuationResultData | null>(null);
   const [valuationId, setValuationId] = useState<string | null>(null);
-  
+
   const [showLeadModal, setShowLeadModal] = useState(false);
   const leadModalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoSaveInFlightRef = useRef<Promise<void> | null>(null);
   const valuationIdRef = useRef<string | null>(null);
+  const resetEpochRef = useRef(0);
   const submittingRef = useRef(false);
   const isEditingRef = useRef(false);
   useEffect(() => { valuationIdRef.current = valuationId; }, [valuationId]);
@@ -141,7 +142,7 @@ const CarValuationForm = () => {
 
   // Must match the x-session-id header on the supabase client (RLS enforced).
   const sessionIdRef = useRef<string>(SESSION_ID);
-  
+
   // Auto-save message fade out
   useEffect(() => {
     if (autoSaveMessage) {
@@ -190,50 +191,56 @@ const CarValuationForm = () => {
 
     autoSaveTimerRef.current = setTimeout(() => {
       if (submittingRef.current) return;
+      const saveEpoch = resetEpochRef.current;
       autoSaveInFlightRef.current = (async () => {
-      const formData = buildFormData();
+        const formData = buildFormData();
 
-      try {
-        if (valuationId) {
-          // Update existing record via the server-side function (session_id
-          // is verified there; direct table updates are not allowed by RLS).
-          const { data: fnData, error } = await supabase.functions.invoke('valuation-update', {
-            body: { id: valuationId, session_id: sessionIdRef.current, data: formData },
-          });
+        try {
+          if (valuationId) {
+            // Update existing record via the server-side function (session_id
+            // is verified there; direct table updates are not allowed by RLS).
+            const { data: fnData, error } = await supabase.functions.invoke('valuation-update', {
+              body: { id: valuationId, session_id: sessionIdRef.current, data: formData },
+            });
 
-          if (error) {
-            console.error("Auto-save update error:", error);
-          } else if (!fnData || fnData.updated === 0) {
-            console.warn("Auto-save update matched 0 rows, re-inserting...");
-            // Record may have been lost; re-insert
-            const { error: reInsertError } = await supabase
-              .from('car_valuations')
-              .insert({ id: valuationId, ...formData });
-            if (reInsertError) {
-              console.error("Auto-save re-insert error:", reInsertError);
+            if (saveEpoch !== resetEpochRef.current) return;
+
+            if (error) {
+              console.error("Auto-save update error:", error);
+            } else if (!fnData || fnData.updated === 0) {
+              console.warn("Auto-save update matched 0 rows, re-inserting...");
+              // Record may have been lost; re-insert
+              const { error: reInsertError } = await supabase
+                .from('car_valuations')
+                .insert({ id: valuationId, ...formData });
+              if (saveEpoch !== resetEpochRef.current) return;
+              if (reInsertError) {
+                console.error("Auto-save re-insert error:", reInsertError);
+              } else {
+                setAutoSaveMessage("Changes saved automatically");
+              }
             } else {
               setAutoSaveMessage("Changes saved automatically");
             }
           } else {
-            setAutoSaveMessage("Changes saved automatically");
-          }
-        } else {
-          const newId = crypto.randomUUID();
-          const { error } = await supabase
-            .from('car_valuations')
-            .insert({ id: newId, ...formData });
+            const newId = crypto.randomUUID();
+            const { error } = await supabase
+              .from('car_valuations')
+              .insert({ id: newId, ...formData });
 
-          if (error) {
-            console.error("Auto-save insert error:", error);
-          } else {
-            valuationIdRef.current = newId;
-            setValuationId(newId);
-            setAutoSaveMessage("Draft saved automatically");
+            if (saveEpoch !== resetEpochRef.current) return;
+
+            if (error) {
+              console.error("Auto-save insert error:", error);
+            } else {
+              valuationIdRef.current = newId;
+              setValuationId(newId);
+              setAutoSaveMessage("Draft saved automatically");
+            }
           }
+        } catch (err) {
+          console.error("Auto-save error:", err);
         }
-      } catch (err) {
-        console.error("Auto-save error:", err);
-      }
       })().finally(() => { autoSaveInFlightRef.current = null; });
     }, 1500); // 1.5s debounce
 
@@ -256,11 +263,11 @@ const CarValuationForm = () => {
       }
     };
   }, [valuationResult, isEditing]);
-  
+
   const handleLeadModalClose = () => {
     setShowLeadModal(false);
   };
-  
+
   useEffect(() => {
     if (selectedMake) {
       const models = getModelsByMake(selectedMake);
@@ -274,7 +281,7 @@ const CarValuationForm = () => {
       setModelOptions([]);
     }
   }, [selectedMake]);
-  
+
   useEffect(() => {
     if (selectedModel) {
       const trims = getTrimsByModel(selectedModel);
@@ -287,7 +294,7 @@ const CarValuationForm = () => {
       setTrimOptions([]);
     }
   }, [selectedModel]);
-  
+
   useEffect(() => {
     if (selectedTrim) {
       const variants = getVariantsByTrim(selectedTrim);
@@ -346,7 +353,7 @@ const CarValuationForm = () => {
       setCityOptions([]);
     }
   }, [registrationState]);
-  
+
   const handlePurchasePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const rawValue = e.target.value.replace(/,/g, '').replace(/[^0-9]/g, '');
     if (rawValue === '') {
@@ -391,7 +398,7 @@ const CarValuationForm = () => {
     setPlateMeta(meta);
   };
 
-  
+
   const validateStep = (currentStep: number): boolean => {
     const newErrors: Record<string, string> = {};
     if (currentStep === 1) {
@@ -428,13 +435,13 @@ const CarValuationForm = () => {
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
-  
+
   const nextStep = () => {
     if (validateStep(step)) {
       setStep(step + 1);
     }
   };
-  
+
   const previousStep = () => {
     setStep(step - 1);
   };
@@ -573,7 +580,7 @@ const CarValuationForm = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateStep(step)) {
       toast({
         variant: "destructive",
@@ -589,7 +596,7 @@ const CarValuationForm = () => {
       await recalculateAndUpdate();
       return;
     }
-    
+
     try {
       // Same full-record save path as "Update Valuation".
       await runValuationAndSave();
@@ -611,7 +618,7 @@ const CarValuationForm = () => {
     setIsEditing(true);
     setValuationResult(null); // Hide result, show form
     setStep(targetStep);
-    
+
     // Scroll to form
     setTimeout(() => {
       const element = document.getElementById('valuation-form');
@@ -624,7 +631,7 @@ const CarValuationForm = () => {
   // Handle "Update Valuation" from edit mode - submit on last step or explicit action
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateStep(step)) {
       toast({
         variant: "destructive",
@@ -637,7 +644,7 @@ const CarValuationForm = () => {
     setIsEditing(false);
     await recalculateAndUpdate();
   };
-  
+
   const resetForm = () => {
     setSelectedMake("");
     setSelectedModel("");
@@ -666,7 +673,13 @@ const CarValuationForm = () => {
     setPlateMeta(DEFAULT_PLATE_META);
     setChallanPending(false);
     setInsuranceType("");
-    
+
+    resetEpochRef.current += 1;
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+    valuationIdRef.current = null;
     setValuationResult(null);
     setValuationId(null);
     setStep(1);
@@ -703,8 +716,8 @@ const CarValuationForm = () => {
           cityFactorDescription={valuationResult.cityFactorDescription}
           purchasePrice={purchasePrice ? Number(purchasePrice) : undefined}
         />
-        <LeadGenerationModal 
-          isOpen={showLeadModal} 
+        <LeadGenerationModal
+          isOpen={showLeadModal}
           onClose={handleLeadModalClose}
           valuationId={valuationId}
         />
@@ -764,24 +777,24 @@ const CarValuationForm = () => {
           {/* Editing mode: allow clicking tabs to navigate */}
           <Tabs value={`step-${step}`} className="w-full valuation-tabs">
             <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 mb-8">
-              <TabsTrigger 
-                value="step-1" 
+              <TabsTrigger
+                value="step-1"
                 disabled={!isEditing && step !== 1}
                 onClick={() => isEditing && setStep(1)}
                 className="text-xs sm:text-sm"
               >
                 Car Details
               </TabsTrigger>
-              <TabsTrigger 
-                value="step-2" 
+              <TabsTrigger
+                value="step-2"
                 disabled={!isEditing && step !== 2}
                 onClick={() => isEditing && setStep(2)}
                 className="text-xs sm:text-sm"
               >
                 Usage & Condition
               </TabsTrigger>
-              <TabsTrigger 
-                value="step-3" 
+              <TabsTrigger
+                value="step-3"
                 disabled={!isEditing && step !== 3}
                 onClick={() => isEditing && setStep(3)}
                 className="text-xs sm:text-sm"
@@ -789,7 +802,7 @@ const CarValuationForm = () => {
                 Registration
               </TabsTrigger>
             </TabsList>
-            
+
             <TabsContent value="step-1" className="car-details-step">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
@@ -813,7 +826,7 @@ const CarValuationForm = () => {
                   </Select>
                   {errors.make && <p className="text-xs text-red-500">{errors.make}</p>}
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="model">Car Model <span className="text-red-500">*</span></Label>
                   <Select
@@ -840,7 +853,7 @@ const CarValuationForm = () => {
                   </Select>
                   {errors.model && <p className="text-xs text-red-500">{errors.model}</p>}
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="trim">Trim Level</Label>
                   <Select
@@ -866,7 +879,7 @@ const CarValuationForm = () => {
                     </SelectContent>
                   </Select>
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="variant">Variant</Label>
                   <Select
@@ -898,7 +911,7 @@ const CarValuationForm = () => {
                     </SelectContent>
                   </Select>
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="year">Year of Manufacture <span className="text-red-500">*</span></Label>
                   <Select
@@ -918,7 +931,7 @@ const CarValuationForm = () => {
                   </Select>
                   {errors.year && <p className="text-xs text-red-500">{errors.year}</p>}
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="fuelType">Fuel Type <span className="text-red-500">*</span></Label>
                   <Select
@@ -938,7 +951,7 @@ const CarValuationForm = () => {
                   </Select>
                   {errors.fuelType && <p className="text-xs text-red-500">{errors.fuelType}</p>}
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="transmission">Transmission <span className="text-red-500">*</span></Label>
                   <Select
@@ -958,7 +971,7 @@ const CarValuationForm = () => {
                   </Select>
                   {errors.transmission && <p className="text-xs text-red-500">{errors.transmission}</p>}
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="bodyType">Body Type <span className="text-red-500">*</span></Label>
                   <Select
@@ -979,7 +992,7 @@ const CarValuationForm = () => {
                   {errors.bodyType && <p className="text-xs text-red-500">{errors.bodyType}</p>}
                 </div>
               </div>
-              
+
               <div className="flex justify-between mt-8 pt-6 border-t border-[#E2E8F0]">
                 {isEditing && (
                   <Button type="button" variant="outline" className="valuation-prev-btn" onClick={() => { setIsEditing(false); recalculateAndUpdate(); }}>
@@ -999,7 +1012,7 @@ const CarValuationForm = () => {
                 </div>
               </div>
             </TabsContent>
-            
+
             <TabsContent value="step-2">
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1022,7 +1035,7 @@ const CarValuationForm = () => {
                       )}
                     </div>
                   </div>
-                  
+
                   <div className="space-y-2">
                     <Label htmlFor="purchasePrice">Purchase Price <span className="text-red-500">*</span></Label>
                     <Input
@@ -1042,7 +1055,7 @@ const CarValuationForm = () => {
                       )}
                     </div>
                   </div>
-                  
+
                   <div className="space-y-2">
                     <Label htmlFor="ownerNumber">Number of Owners <span className="text-red-500">*</span></Label>
                     <Select
@@ -1061,7 +1074,7 @@ const CarValuationForm = () => {
                     </Select>
                     {errors.ownerNumber && <p className="text-xs text-red-500">{errors.ownerNumber}</p>}
                   </div>
-                  
+
                   <div className="space-y-2">
                     <Label htmlFor="condition">Overall Condition <span className="text-red-500">*</span></Label>
                     <Select
@@ -1080,7 +1093,7 @@ const CarValuationForm = () => {
                     </Select>
                     {errors.condition && <p className="text-xs text-red-500">{errors.condition}</p>}
                   </div>
-                  
+
                   <div className="space-y-2">
                     <Label htmlFor="usageType">Usage Type</Label>
                     <Select
@@ -1098,12 +1111,12 @@ const CarValuationForm = () => {
                     </Select>
                   </div>
                 </div>
-                
+
                 <Separator />
-                
+
                 <div className="space-y-4">
                   <h3 className="text-lg font-medium">Vehicle History & Condition</h3>
-                  
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="flex items-center justify-between">
                       <Label htmlFor="accidentHistory" className="cursor-pointer">
@@ -1115,7 +1128,7 @@ const CarValuationForm = () => {
                         onCheckedChange={setAccidentHistory}
                       />
                     </div>
-                    
+
                     <div className="flex items-center justify-between">
                       <Label htmlFor="serviceRecords" className="cursor-pointer">
                         Complete service records available?
@@ -1126,7 +1139,7 @@ const CarValuationForm = () => {
                         onCheckedChange={setServiceRecords}
                       />
                     </div>
-                    
+
                     <div className="flex items-center justify-between">
                       <Label htmlFor="mechanicalIssues" className="cursor-pointer">
                         Any mechanical issues?
@@ -1137,7 +1150,7 @@ const CarValuationForm = () => {
                         onCheckedChange={setMechanicalIssues}
                       />
                     </div>
-                    
+
                     <div className="flex items-center justify-between">
                       <Label htmlFor="paintWork" className="cursor-pointer">
                         Any parts repainted?
@@ -1148,7 +1161,7 @@ const CarValuationForm = () => {
                         onCheckedChange={setPaintWork}
                       />
                     </div>
-                    
+
                     <div className="flex items-center justify-between">
                       <Label htmlFor="dents" className="cursor-pointer">
                         Any visible dents or scratches?
@@ -1160,7 +1173,7 @@ const CarValuationForm = () => {
                       />
                     </div>
                   </div>
-                  
+
                   <div className="space-y-2">
                     <Label htmlFor="additionalNotes">Additional Notes (Optional)</Label>
                     <Textarea
@@ -1174,7 +1187,7 @@ const CarValuationForm = () => {
                   </div>
                 </div>
               </div>
-              
+
               <div className="flex justify-between mt-8 pt-6 border-t border-[#E2E8F0]">
                 {isEditing ? (
                   <>
@@ -1197,7 +1210,7 @@ const CarValuationForm = () => {
                 )}
               </div>
             </TabsContent>
-            
+
             <TabsContent value="step-3">
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1218,7 +1231,7 @@ const CarValuationForm = () => {
                     />
                     {errors.registrationState && <p className="text-xs text-red-500">{errors.registrationState}</p>}
                   </div>
-                  
+
                   <div className="space-y-2">
                     <Label htmlFor="registrationCity">Registration City <span className="text-red-500">*</span></Label>
                     <SearchableSelect
@@ -1234,8 +1247,8 @@ const CarValuationForm = () => {
                     />
                     {errors.registrationCity && <p className="text-xs text-red-500">{errors.registrationCity}</p>}
                   </div>
-                  
-                  
+
+
                   <div className="space-y-2 md:col-span-2">
                     <Label htmlFor="registrationNumber">Registration Number <span className="text-red-500">*</span></Label>
                     <NumberPlateInput
@@ -1246,7 +1259,7 @@ const CarValuationForm = () => {
                       error={errors.registrationNumber}
                     />
                   </div>
-                  
+
                   <div className="space-y-2">
                     <Label htmlFor="insuranceType">Insurance Type</Label>
                     <Select
@@ -1267,7 +1280,7 @@ const CarValuationForm = () => {
                     <p className="text-xs text-gray-500">Select your current insurance type</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-start space-x-3 p-4 rounded-xl bg-amber-50 border border-amber-200">
                   <AlertCircle className="h-5 w-5 text-[#D97706] shrink-0 mt-0.5" />
                   <div>
@@ -1287,7 +1300,7 @@ const CarValuationForm = () => {
                   </div>
                 </div>
               </div>
-              
+
               <div className="flex justify-between mt-8 pt-6 border-t border-[#E2E8F0]">
                 {isEditing ? (
                   <>

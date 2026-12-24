@@ -18,7 +18,18 @@ for (const file of testFiles) {
   const outFile = path.join(outDir, `${path.basename(file)}.cjs`);
   execFileSync(
     esbuildBin,
-    [file, "--bundle", "--platform=node", "--format=cjs", "--tsconfig=tsconfig.json", `--outfile=${outFile}`],
+    [
+      file,
+      "--bundle",
+      "--platform=node",
+      "--format=cjs",
+      "--jsx=automatic",
+      "--loader:.webp=dataurl",
+      "--loader:.png=dataurl",
+      "--loader:.jpg=dataurl",
+      "--tsconfig=tsconfig.json",
+      `--outfile=${outFile}`,
+    ],
     { stdio: "inherit" },
   );
   bundles.push(outFile);

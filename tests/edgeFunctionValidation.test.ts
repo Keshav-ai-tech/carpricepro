@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { validateUpdatePayload } from "../supabase/functions/valuation-update/validation";
+import { extractTrustedClientIp, validateUpdatePayload } from "../supabase/functions/valuation-update/validation";
 import { validateContactSubmission, validateLeadSubmission } from "../src/lib/formValidation";
 
 describe("valuation-update Edge Function validation", () => {
@@ -61,6 +61,21 @@ describe("valuation-update Edge Function validation", () => {
   it("rejects non-UUID id or session_id", () => {
     assert.equal(validateUpdatePayload({ id: "123", session_id: validSession, data: { car_make: "maruti" } }).ok, false);
     assert.equal(validateUpdatePayload({ id: validId, session_id: "12345678", data: { car_make: "maruti" } }).ok, false);
+  });
+
+  it("extracts trusted gateway IP and ignores spoofed leftmost X-Forwarded-For", () => {
+    const mkHeaders = (map: Record<string, string>) => ({
+      get: (k: string) => map[k.toLowerCase()] ?? null,
+    });
+    assert.equal(
+      extractTrustedClientIp(mkHeaders({ "cf-connecting-ip": "203.0.113.5", "x-forwarded-for": "1.2.3.4" })),
+      "203.0.113.5",
+    );
+    assert.equal(
+      extractTrustedClientIp(mkHeaders({ "x-forwarded-for": "198.51.100.1, 10.0.0.2, 203.0.113.9" })),
+      "203.0.113.9",
+    );
+    assert.equal(extractTrustedClientIp(mkHeaders({})), "unknown");
   });
 });
 

@@ -1,6 +1,6 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
 
 /* ------------------------------------------------------------------
    CarPricePro Design System — Midnight Navy + Electric Blue + Racing Orange
@@ -68,7 +68,20 @@
   }
 
   ::selection {
-    background: rgba(8, 71, 245, 0.18);
+    background: #0847F5;
+    color: #FFFFFF;
+  }
+
+  ::-moz-selection {
+    background: #0847F5;
+    color: #FFFFFF;
+  }
+
+  .btn-electric::selection,
+  .btn-electric *::selection,
+  [class*="bg-[#0847F5]"]::selection,
+  [class*="bg-[#0847F5]"] *::selection {
+    background: #FF9700;
     color: #0B1220;
   }
 }

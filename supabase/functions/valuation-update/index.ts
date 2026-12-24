@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { validateUpdatePayload } from "./validation.ts";
+import { extractTrustedClientIp, validateUpdatePayload } from "./validation.ts";
 
 const MAX_BODY_BYTES = 32_768;
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -76,10 +76,7 @@ Deno.serve(async (req) => {
     return json({ error: "Method not allowed" }, 405, corsHeaders);
   }
 
-  const clientIp =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("cf-connecting-ip") ||
-    "unknown";
+  const clientIp = extractTrustedClientIp(req.headers);
   if (isRateLimited(`ip:${clientIp}`)) {
     return json({ error: "Too many requests" }, 429, corsHeaders, { "Retry-After": "60" });
   }

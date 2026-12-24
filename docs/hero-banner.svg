@@ -1,140 +1,161 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="100%" height="auto" role="img" aria-label="CarPricePro used car valuation preview">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 390" width="100%" height="auto" role="img" aria-label="CarPricePro – Used Car Valuation Platform for India">
   <defs>
-    <linearGradient id="accentBar" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#FF5722" />
-      <stop offset="100%" stop-color="#FFA726" />
+    <radialGradient id="studioGlow" cx="30%" cy="20%" r="70%">
+      <stop offset="0%" stop-color="#0847F5" stop-opacity="0.28" />
+      <stop offset="65%" stop-color="#0B1220" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="accentMeter" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0847F5" />
+      <stop offset="100%" stop-color="#FF9700" />
     </linearGradient>
     <style>
-      .serif { font-family: Georgia, "Times New Roman", serif; }
-      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .heading { font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
       @keyframes roadScroll {
         from { stroke-dashoffset: 0; }
         to { stroke-dashoffset: -36; }
       }
       @keyframes pulseDot {
         0%, 100% { opacity: 1; }
-        50% { opacity: 0.4; }
+        50% { opacity: 0.35; }
+      }
+      @keyframes scanSweep {
+        0% { transform: translateX(-160px); opacity: 0; }
+        35% { opacity: 0.5; }
+        70% { opacity: 0.5; }
+        100% { transform: translateX(460px); opacity: 0; }
       }
       .road-line {
         stroke-dasharray: 10 8;
-        animation: roadScroll 1.1s linear infinite;
+        animation: roadScroll 1.05s linear infinite;
       }
       .live-dot {
         animation: pulseDot 2s ease-in-out infinite;
       }
+      .scan-line {
+        animation: scanSweep 4.8s ease-in-out infinite;
+      }
     </style>
   </defs>
 
-  <!-- Warm editorial paper background -->
-  <rect width="1200" height="380" rx="16" fill="#FAF8F5" />
-  <rect x="0.75" y="0.75" width="1198.5" height="378.5" rx="15.5" fill="none" stroke="#E5E0D8" stroke-width="1.5" />
+  <!-- Midnight Navy automotive studio canvas -->
+  <rect width="1200" height="390" rx="18" fill="#0B1220" />
+  <rect width="1200" height="390" rx="18" fill="url(#studioGlow)" />
+  <rect x="0.75" y="0.75" width="1198.5" height="388.5" rx="17.5" fill="none" stroke="#1E293B" stroke-width="1.5" />
 
-  <!-- Subtle architectural top accent -->
-  <rect x="56" y="0" width="140" height="4" rx="2" fill="#FF5722" />
+  <!-- Subtle architectural studio top rule -->
+  <rect x="56" y="0" width="160" height="3.5" rx="1.75" fill="url(#accentMeter)" />
 
-  <!-- LEFT COLUMN: Editorial Typography -->
-  <g>
-    <rect x="56" y="48" width="8" height="8" rx="1.5" fill="#FF5722" />
-    <text x="74" y="56" fill="#6B665E" font-size="11.5" font-weight="600" letter-spacing="2.2" class="sans">CARPRICEPRO · INDIA</text>
+  <!-- Twin-LED Front Brand Mark + Eyebrow -->
+  <g transform="translate(56, 38)">
+    <rect width="34" height="34" rx="9" fill="#0847F5" />
+    <path d="M8 11.2Q17 8 26 11.2" fill="none" stroke="#F8FAFC" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9" />
+    <path d="M5.5 14.6L11.4 17L7.1 21" fill="none" stroke="#F8FAFC" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M28.5 14.6L22.6 17L26.9 21" fill="none" stroke="#F8FAFC" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M17 12.5L20.7 18.3L17 24.4L13.3 18.3Z" fill="#FF9700" />
+    <circle cx="17" cy="18.3" r="1.4" fill="#0B1220" />
 
-    <text x="56" y="128" fill="#111110" font-size="48" letter-spacing="-1" class="serif">
-      Know what your
+    <text x="46" y="23" fill="#F8FAFC" font-size="16" font-weight="700" class="heading">
+      CarPrice<tspan fill="#0847F5">Pro</tspan>
     </text>
-    <text x="56" y="182" fill="#111110" font-size="48" letter-spacing="-1" class="serif">
-      car is <tspan fill="#FF5722" font-style="italic">truly worth.</tspan>
-    </text>
-
-    <text x="56" y="232" fill="#57534E" font-size="16" class="sans">
-      Honest resale estimates backed by Indian market depreciation,
-    </text>
-    <text x="56" y="256" fill="#57534E" font-size="16" class="sans">
-      mileage bands, condition, and city demand — free, with no sign-up.
-    </text>
-
-    <!-- Bottom facts row (clean hairline structure, no pill clutter) -->
-    <line x1="56" y1="290" x2="620" y2="290" stroke="#E5E0D8" stroke-width="1" />
-
-    <text x="56" y="320" fill="#111110" font-size="18" font-weight="700" class="serif">28 Brands</text>
-    <text x="56" y="340" fill="#78716C" font-size="12" class="sans">Mass-market to luxury</text>
-
-    <line x1="226" y1="305" x2="226" y2="344" stroke="#E5E0D8" stroke-width="1" />
-
-    <text x="252" y="320" fill="#111110" font-size="18" font-weight="700" class="serif">278 Models</text>
-    <text x="252" y="340" fill="#78716C" font-size="12" class="sans">Fuel, trim &amp; city adjusted</text>
-
-    <line x1="436" y1="305" x2="436" y2="344" stroke="#E5E0D8" stroke-width="1" />
-
-    <text x="462" y="320" fill="#111110" font-size="18" font-weight="700" class="serif">PDF Report</text>
-    <text x="462" y="340" fill="#78716C" font-size="12" class="sans">Download &amp; print free</text>
+    <circle cx="137" cy="21" r="2.2" fill="#FF9700" />
   </g>
 
-  <!-- RIGHT COLUMN: Sample Valuation Card -->
+  <!-- LEFT COLUMN: Headline & Platform Metrics -->
   <g>
-    <rect x="668" y="30" width="476" height="320" rx="14" fill="#141413" stroke="#262523" stroke-width="1.5" />
+    <text x="56" y="128" fill="#F8FAFC" font-size="44" font-weight="700" letter-spacing="-1.2" class="heading">
+      Know Your Car.
+    </text>
+    <text x="56" y="178" fill="#FF9700" font-size="44" font-weight="700" letter-spacing="-1.2" class="heading">
+      Know Its Worth.
+    </text>
 
-    <!-- Card header -->
-    <text x="698" y="64" fill="#8C857B" font-size="10.5" font-weight="600" letter-spacing="1.8" class="sans">SAMPLE VALUATION</text>
-    <circle cx="1010" cy="60" r="3.5" fill="#4ADE80" class="live-dot" />
-    <text x="1020" y="64" fill="#A1A1AA" font-size="11" font-weight="500" class="sans">Instant Estimate</text>
+    <text x="56" y="218" fill="#CBD5E1" font-size="15.5" font-weight="500" class="sans">
+      Your car's value. Beyond guesswork.
+    </text>
+    <text x="56" y="246" fill="#94A3B8" font-size="14.5" class="sans">
+      Structured resale estimates factoring vehicle details, depreciation,
+    </text>
+    <text x="56" y="268" fill="#94A3B8" font-size="14.5" class="sans">
+      odometer usage, condition, and regional demand — free, with PDF report.
+    </text>
 
-    <!-- Vehicle details -->
-    <text x="698" y="98" fill="#FFFFFF" font-size="18" font-weight="600" class="sans">2022 Maruti Swift VXi</text>
-    <text x="698" y="120" fill="#9C968D" font-size="13" class="sans">Petrol · Manual · 32,000 km · 1st Owner · Ludhiana</text>
+    <line x1="56" y1="296" x2="610" y2="296" stroke="#1E293B" stroke-width="1.2" />
 
-    <line x1="698" y1="138" x2="1114" y2="138" stroke="#262523" stroke-width="1" />
+    <text x="56" y="328" fill="#F8FAFC" font-size="20" font-weight="700" class="heading">28 Makes</text>
+    <text x="56" y="349" fill="#94A3B8" font-size="12" class="sans">Indian &amp; global brands</text>
 
-    <!-- Estimated Value -->
-    <text x="698" y="164" fill="#9C968D" font-size="12" class="sans">Estimated Market Value</text>
-    <text x="698" y="204" fill="#FFFFFF" font-size="36" font-weight="700" class="serif">₹ 6,85,000</text>
-    <text x="1114" y="202" text-anchor="end" fill="#FF7A45" font-size="12.5" font-weight="500" class="sans">Range ₹6.37L – ₹7.33L</text>
+    <line x1="220" y1="312" x2="220" y2="352" stroke="#1E293B" stroke-width="1" />
 
-    <!-- Animated confidence meter -->
-    <rect x="698" y="222" width="416" height="6" rx="3" fill="#262523" />
-    <rect x="698" y="222" width="382" height="6" rx="3" fill="url(#accentBar)">
-      <animate attributeName="width" values="356;386;356" dur="4s" repeatCount="indefinite" />
+    <text x="246" y="328" fill="#F8FAFC" font-size="20" font-weight="700" class="heading">278 Models</text>
+    <text x="246" y="349" fill="#94A3B8" font-size="12" class="sans">Trim, fuel &amp; city calibrated</text>
+
+    <line x1="444" y1="312" x2="444" y2="352" stroke="#1E293B" stroke-width="1" />
+
+    <text x="470" y="328" fill="#FF9700" font-size="20" font-weight="700" class="heading">3 Steps</text>
+    <text x="470" y="349" fill="#94A3B8" font-size="12" class="sans">Instant PDF, PNG &amp; Print</text>
+  </g>
+
+  <!-- RIGHT COLUMN: Deep Slate Valuation Preview Card -->
+  <g>
+    <rect x="666" y="30" width="478" height="330" rx="16" fill="#172337" stroke="#25344E" stroke-width="1.5" />
+
+    <!-- Animated scanning highlight -->
+    <rect x="666" y="30" width="90" height="4" rx="2" fill="#0847F5" class="scan-line" clip-path="inset(0 0 0 0 round 16px)" />
+
+    <circle cx="696" cy="60" r="3.5" fill="#FF9700" class="live-dot" />
+    <text x="708" y="64" fill="#94A3B8" font-size="10.5" font-weight="600" letter-spacing="1.6" class="heading">ILLUSTRATIVE VALUATION</text>
+    <text x="1114" y="64" text-anchor="end" fill="#60A5FA" font-size="11" font-weight="600" class="sans">Demo Preview</text>
+
+    <text x="696" y="98" fill="#F8FAFC" font-size="18.5" font-weight="700" class="heading">Hyundai Creta SX (2021)</text>
+    <text x="696" y="120" fill="#94A3B8" font-size="12.5" class="sans">Petrol · Manual · 38,000 km · 1st Owner</text>
+
+    <line x1="696" y1="138" x2="1114" y2="138" stroke="#25344E" stroke-width="1" />
+
+    <text x="696" y="164" fill="#94A3B8" font-size="11.5" class="sans">Estimated Market Value</text>
+    <text x="696" y="203" fill="#FF9700" font-size="33" font-weight="700" class="heading">₹6.40L – ₹7.20L</text>
+    <text x="1114" y="200" text-anchor="end" fill="#94A3B8" font-size="11.5" class="sans">Illustrative range</text>
+
+    <!-- Animated range indicator bar -->
+    <rect x="696" y="222" width="418" height="7" rx="3.5" fill="#0B1220" />
+    <rect x="696" y="222" width="350" height="7" rx="3.5" fill="url(#accentMeter)">
+      <animate attributeName="width" values="330;375;330" dur="4.2s" repeatCount="indefinite" />
     </rect>
-    <text x="698" y="246" fill="#A1A1AA" font-size="11.5" class="sans">Confidence: 92%</text>
-    <text x="1114" y="246" text-anchor="end" fill="#A1A1AA" font-size="11.5" class="sans">Market Demand: High</text>
+    <text x="696" y="246" fill="#CBD5E1" font-size="11" class="sans">Multi-factor depreciation, odometer &amp; condition breakdown</text>
 
-    <!-- Road & minimalist car profile strictly inside card -->
-    <line x1="698" y1="322" x2="1114" y2="322" stroke="#2E2D2A" stroke-width="1.5" />
-    <line x1="710" y1="330" x2="1102" y2="330" stroke="#FF5722" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round" class="road-line" />
+    <!-- Road & Car Profile inside Card -->
+    <line x1="696" y1="326" x2="1114" y2="326" stroke="#25344E" stroke-width="1.5" />
+    <line x1="710" y1="335" x2="1102" y2="335" stroke="#0847F5" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round" class="road-line" />
 
-    <!-- Outer positioning group + inner SMIL bob group (zero CSS transform collision) -->
-    <g transform="translate(805, 266)">
+    <g transform="translate(796, 269)">
       <g>
-        <animateTransform attributeName="transform" type="translate" values="0,0; 0,-1.5; 0,0" dur="2.2s" repeatCount="indefinite" />
+        <animateTransform attributeName="transform" type="translate" values="0,0; 0,-1.6; 0,0" dur="2.2s" repeatCount="indefinite" />
 
-        <!-- Minimalist car silhouette -->
-        <path d="M12,42 L16,28 C19,21 28,19 42,18 L72,4 C83,0 100,0 124,0 L148,0 C162,0 174,8 186,20 L210,25 C218,27 222,33 222,41 L222,46 C222,49 219,51 215,51 L194,51 C194,39 183,32 172,32 C161,32 150,39 150,51 L78,51 C78,39 67,32 56,32 C45,32 34,39 34,51 L18,51 C13,51 11,47 12,42 Z" fill="#1E1D1B" stroke="#F5F2ED" stroke-width="1.6" />
+        <path d="M12,42 L16,28 C19,21 28,19 42,18 L72,4 C83,0 100,0 124,0 L148,0 C162,0 174,8 186,20 L210,25 C218,27 222,33 222,41 L222,46 C222,49 219,51 215,51 L194,51 C194,39 183,32 172,32 C161,32 150,39 150,51 L78,51 C78,39 67,32 56,32 C45,32 34,39 34,51 L18,51 C13,51 11,47 12,42 Z" fill="#0B1220" stroke="#F8FAFC" stroke-width="1.6" />
 
-        <!-- Windows -->
-        <path d="M74,18 L85,5 C92,3 102,3 114,3 L116,18 Z" fill="#2A2825" />
-        <path d="M122,3 L145,3 C156,3 166,9 175,18 L122,18 Z" fill="#2A2825" />
+        <path d="M74,18 L85,5 C92,3 102,3 114,3 L116,18 Z" fill="#172337" />
+        <path d="M122,3 L145,3 C156,3 166,9 175,18 L122,18 Z" fill="#172337" />
 
-        <!-- Accent shoulder line & lights -->
-        <path d="M38,27 L184,25" stroke="#FF5722" stroke-width="1.5" stroke-linecap="round" />
-        <rect x="210" y="30" width="9" height="5" rx="2" fill="#FFA726" />
-        <rect x="13" y="30" width="6" height="5" rx="2" fill="#FF5722" />
+        <path d="M38,27 L184,25" stroke="#0847F5" stroke-width="1.8" stroke-linecap="round" />
+        <rect x="210" y="30" width="9" height="5" rx="2" fill="#FF9700" />
+        <rect x="13" y="30" width="6" height="5" rx="2" fill="#0847F5" />
 
-        <!-- Rear Wheel -->
         <g transform="translate(56, 51)">
-          <circle r="13" fill="#141413" stroke="#78716C" stroke-width="2" />
-          <circle r="6" fill="#262523" stroke="#FF5722" stroke-width="1.4" />
+          <circle r="13" fill="#0B1220" stroke="#94A3B8" stroke-width="2" />
+          <circle r="6" fill="#172337" stroke="#0847F5" stroke-width="1.5" />
           <g>
-            <line x1="-4.5" y1="0" x2="4.5" y2="0" stroke="#E5E0D8" stroke-width="1.2" />
-            <line x1="0" y1="-4.5" x2="0" y2="4.5" stroke="#E5E0D8" stroke-width="1.2" />
+            <line x1="-4.5" y1="0" x2="4.5" y2="0" stroke="#F8FAFC" stroke-width="1.3" />
+            <line x1="0" y1="-4.5" x2="0" y2="4.5" stroke="#F8FAFC" stroke-width="1.3" />
             <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="1s" repeatCount="indefinite" />
           </g>
         </g>
 
-        <!-- Front Wheel -->
         <g transform="translate(172, 51)">
-          <circle r="13" fill="#141413" stroke="#78716C" stroke-width="2" />
-          <circle r="6" fill="#262523" stroke="#FF5722" stroke-width="1.4" />
+          <circle r="13" fill="#0B1220" stroke="#94A3B8" stroke-width="2" />
+          <circle r="6" fill="#172337" stroke="#0847F5" stroke-width="1.5" />
           <g>
-            <line x1="-4.5" y1="0" x2="4.5" y2="0" stroke="#E5E0D8" stroke-width="1.2" />
-            <line x1="0" y1="-4.5" x2="0" y2="4.5" stroke="#E5E0D8" stroke-width="1.2" />
+            <line x1="-4.5" y1="0" x2="4.5" y2="0" stroke="#F8FAFC" stroke-width="1.3" />
+            <line x1="0" y1="-4.5" x2="0" y2="4.5" stroke="#F8FAFC" stroke-width="1.3" />
             <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="1s" repeatCount="indefinite" />
           </g>
         </g>
