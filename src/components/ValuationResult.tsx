@@ -813,23 +813,25 @@ const ValuationResult = ({
 
         <CardFooter className="flex flex-col sm:flex-row gap-4 justify-between p-6 border-t border-[#E2E8F0] bg-white">
           <div className="flex flex-wrap gap-3 justify-center sm:justify-start">
-            <Button type="button" onClick={resetForm} className="valuation-prev-btn">
+            <Button type="button" variant="outline" onClick={resetForm} className="valuation-prev-btn">
               <RotateCcw className="mr-1.5 h-4 w-4" />
               Start New Valuation
             </Button>
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
+                variant="outline"
                 onClick={handleDownloadPDF}
-                className="btn-outline-light px-4 py-2.5 h-12 text-sm"
+                className="btn-outline-light px-5 py-2.5 h-12 text-sm"
               >
                 <FileText className="mr-1.5 h-4 w-4 text-[#0847F5]" />
                 PDF
               </Button>
               <Button
                 type="button"
+                variant="outline"
                 onClick={handleDownloadImage}
-                className="btn-outline-light px-4 py-2.5 h-12 text-sm"
+                className="btn-outline-light px-5 py-2.5 h-12 text-sm"
               >
                 <FileImage className="mr-1.5 h-4 w-4 text-[#0847F5]" />
                 Image

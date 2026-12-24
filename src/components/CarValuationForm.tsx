@@ -86,6 +86,7 @@ const CarValuationForm = () => {
   const { toast } = useToast();
   const [step, setStep] = useState<number>(1);
   const [isEditing, setIsEditing] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [autoSaveMessage, setAutoSaveMessage] = useState<string | null>(null);
 
   const [selectedMake, setSelectedMake] = useState<string>("");
@@ -131,10 +132,7 @@ const CarValuationForm = () => {
 
   const [showLeadModal, setShowLeadModal] = useState(false);
   const leadModalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const autoSaveInFlightRef = useRef<Promise<void> | null>(null);
   const valuationIdRef = useRef<string | null>(null);
-  const resetEpochRef = useRef(0);
   const submittingRef = useRef(false);
   const isEditingRef = useRef(false);
   useEffect(() => { valuationIdRef.current = valuationId; }, [valuationId]);
@@ -151,7 +149,7 @@ const CarValuationForm = () => {
     }
   }, [autoSaveMessage]);
 
-  // Build the current form data snapshot for auto-save
+  // Build the complete form data snapshot persisted on submit/update.
   const buildFormData = useCallback(() => ({
     car_make: selectedMake,
     car_model: selectedModel,
@@ -179,77 +177,6 @@ const CarValuationForm = () => {
     insurance_type: insuranceType || null,
     session_id: sessionIdRef.current,
   }), [selectedMake, selectedModel, selectedTrim, selectedVariant, year, fuelType, transmission, bodyType, kilometers, ownerNumber, condition, usageType, purchasePrice, accidentHistory, serviceRecords, mechanicalIssues, paintWork, dents, additionalNotes, registrationState, registrationCity, registrationNumber, challanPending, insuranceType]);
-
-  // Auto-save: debounced effect that persists to Supabase once required DB fields exist
-  useEffect(() => {
-    const formattedPlate = registrationNumber ? formatPlate(registrationNumber) : "";
-    if (!selectedMake || !selectedModel || formattedPlate.length < 4) return;
-
-    if (autoSaveTimerRef.current) {
-      clearTimeout(autoSaveTimerRef.current);
-    }
-
-    autoSaveTimerRef.current = setTimeout(() => {
-      if (submittingRef.current) return;
-      const saveEpoch = resetEpochRef.current;
-      autoSaveInFlightRef.current = (async () => {
-        const formData = buildFormData();
-
-        try {
-          if (valuationId) {
-            // Update existing record via the server-side function (session_id
-            // is verified there; direct table updates are not allowed by RLS).
-            const { data: fnData, error } = await supabase.functions.invoke('valuation-update', {
-              body: { id: valuationId, session_id: sessionIdRef.current, data: formData },
-            });
-
-            if (saveEpoch !== resetEpochRef.current) return;
-
-            if (error) {
-              console.error("Auto-save update error:", error);
-            } else if (!fnData || fnData.updated === 0) {
-              console.warn("Auto-save update matched 0 rows, re-inserting...");
-              // Record may have been lost; re-insert
-              const { error: reInsertError } = await supabase
-                .from('car_valuations')
-                .insert({ id: valuationId, ...formData });
-              if (saveEpoch !== resetEpochRef.current) return;
-              if (reInsertError) {
-                console.error("Auto-save re-insert error:", reInsertError);
-              } else {
-                setAutoSaveMessage("Changes saved automatically");
-              }
-            } else {
-              setAutoSaveMessage("Changes saved automatically");
-            }
-          } else {
-            const newId = crypto.randomUUID();
-            const { error } = await supabase
-              .from('car_valuations')
-              .insert({ id: newId, ...formData });
-
-            if (saveEpoch !== resetEpochRef.current) return;
-
-            if (error) {
-              console.error("Auto-save insert error:", error);
-            } else {
-              valuationIdRef.current = newId;
-              setValuationId(newId);
-              setAutoSaveMessage("Draft saved automatically");
-            }
-          }
-        } catch (err) {
-          console.error("Auto-save error:", err);
-        }
-      })().finally(() => { autoSaveInFlightRef.current = null; });
-    }, 1500); // 1.5s debounce
-
-    return () => {
-      if (autoSaveTimerRef.current) {
-        clearTimeout(autoSaveTimerRef.current);
-      }
-    };
-  }, [selectedMake, selectedModel, selectedTrim, selectedVariant, year, fuelType, transmission, bodyType, kilometers, ownerNumber, condition, usageType, purchasePrice, accidentHistory, serviceRecords, mechanicalIssues, paintWork, dents, additionalNotes, registrationState, registrationCity, registrationNumber, challanPending, insuranceType, valuationId, buildFormData]);
 
   useEffect(() => {
     if (valuationResult && !isEditing) {
@@ -486,12 +413,27 @@ const CarValuationForm = () => {
           return currentId;
         }
 
-        console.warn("Full update did not apply, falling back to insert:", error || fnData);
+        // Fall back to session-scoped RLS update so an existing row is updated
+        // in place instead of inserting a duplicate row if the Edge Function fails.
+        const { data: updatedRows, error: directUpdateError } = await supabase
+          .from('car_valuations')
+          .update(fullData)
+          .eq('id', currentId)
+          .eq('session_id', sessionIdRef.current)
+          .select('id');
+
+        if (!directUpdateError && updatedRows && updatedRows.length > 0) {
+          setAutoSaveMessage("Valuation saved");
+          return currentId;
+        }
+
+        console.warn("Update matched 0 rows, inserting record with existing id:", error || directUpdateError || fnData);
         if (await insertRow(currentId)) return currentId;
       }
 
       const newId = crypto.randomUUID();
       if (await insertRow(newId)) {
+        setAutoSaveMessage("Valuation saved");
         return newId;
       }
 
@@ -511,13 +453,6 @@ const CarValuationForm = () => {
       });
       return null;
     }
-  };
-
-  /** Cancel any pending draft save and wait for an in-flight one to finish. */
-  const syncWithAutoSave = async () => {
-    submittingRef.current = true;
-    if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
-    if (autoSaveInFlightRef.current) await autoSaveInFlightRef.current;
   };
 
   const computeValuation = () => calculateValuation({
@@ -544,9 +479,11 @@ const CarValuationForm = () => {
     purchasePrice: purchasePrice ? Number(purchasePrice) : undefined
   });
 
-  /** Calculate + save full record. Same path for first submit and updates. */
+  /** Calculate + save full record once per submit/update (guards against double-submit). */
   const runValuationAndSave = async (): Promise<boolean> => {
-    await syncWithAutoSave();
+    if (submittingRef.current) return false;
+    submittingRef.current = true;
+    setIsSubmitting(true);
     try {
       const result = computeValuation();
       setValuationResult(result);
@@ -558,12 +495,14 @@ const CarValuationForm = () => {
       return true;
     } finally {
       submittingRef.current = false;
+      setIsSubmitting(false);
     }
   };
 
   const recalculateAndUpdate = async () => {
     try {
-      await runValuationAndSave();
+      const didRun = await runValuationAndSave();
+      if (!didRun) return;
       toast({
         title: "Valuation updated!",
         description: "Your car's valuation has been recalculated with the updated details."
@@ -599,7 +538,8 @@ const CarValuationForm = () => {
 
     try {
       // Same full-record save path as "Update Valuation".
-      await runValuationAndSave();
+      const didRun = await runValuationAndSave();
+      if (!didRun) return;
       toast({
         title: "Valuation completed!",
         description: "View your car's estimated value below."
@@ -674,11 +614,6 @@ const CarValuationForm = () => {
     setChallanPending(false);
     setInsuranceType("");
 
-    resetEpochRef.current += 1;
-    if (autoSaveTimerRef.current) {
-      clearTimeout(autoSaveTimerRef.current);
-      autoSaveTimerRef.current = null;
-    }
     valuationIdRef.current = null;
     setValuationResult(null);
     setValuationId(null);
@@ -995,14 +930,14 @@ const CarValuationForm = () => {
 
               <div className="flex justify-between mt-8 pt-6 border-t border-[#E2E8F0]">
                 {isEditing && (
-                  <Button type="button" variant="outline" className="valuation-prev-btn" onClick={() => { setIsEditing(false); recalculateAndUpdate(); }}>
+                  <Button type="button" variant="outline" className="valuation-prev-btn" disabled={isSubmitting} onClick={() => { setIsEditing(false); recalculateAndUpdate(); }}>
                     Back to Results
                   </Button>
                 )}
                 <div className={isEditing ? "" : "ml-auto"}>
                   {isEditing ? (
-                    <Button type="submit" className="valuation-next-btn">
-                      Update Valuation
+                    <Button type="submit" className="valuation-next-btn" disabled={isSubmitting}>
+                      {isSubmitting ? "Updating..." : "Update Valuation"}
                     </Button>
                   ) : (
                     <Button type="button" onClick={nextStep} className="valuation-next-btn">
@@ -1191,16 +1126,16 @@ const CarValuationForm = () => {
               <div className="flex justify-between mt-8 pt-6 border-t border-[#E2E8F0]">
                 {isEditing ? (
                   <>
-                    <Button type="button" variant="outline" className="valuation-prev-btn" onClick={() => { setIsEditing(false); recalculateAndUpdate(); }}>
+                    <Button type="button" variant="outline" className="valuation-prev-btn" disabled={isSubmitting} onClick={() => { setIsEditing(false); recalculateAndUpdate(); }}>
                       Back to Results
                     </Button>
-                    <Button type="submit" className="valuation-next-btn">
-                      Update Valuation
+                    <Button type="submit" className="valuation-next-btn" disabled={isSubmitting}>
+                      {isSubmitting ? "Updating..." : "Update Valuation"}
                     </Button>
                   </>
                 ) : (
                   <>
-                    <Button type="button" onClick={previousStep} className="valuation-prev-btn">
+                    <Button type="button" variant="outline" onClick={previousStep} className="valuation-prev-btn">
                       Previous Step
                     </Button>
                     <Button type="button" onClick={nextStep} className="valuation-next-btn">
@@ -1304,20 +1239,20 @@ const CarValuationForm = () => {
               <div className="flex justify-between mt-8 pt-6 border-t border-[#E2E8F0]">
                 {isEditing ? (
                   <>
-                    <Button type="button" variant="outline" className="valuation-prev-btn" onClick={() => { setIsEditing(false); recalculateAndUpdate(); }}>
+                    <Button type="button" variant="outline" className="valuation-prev-btn" disabled={isSubmitting} onClick={() => { setIsEditing(false); recalculateAndUpdate(); }}>
                       Back to Results
                     </Button>
-                    <Button type="submit" className="valuation-next-btn">
-                      Update Valuation
+                    <Button type="submit" className="valuation-next-btn" disabled={isSubmitting}>
+                      {isSubmitting ? "Updating..." : "Update Valuation"}
                     </Button>
                   </>
                 ) : (
                   <>
-                    <Button type="button" onClick={previousStep} className="valuation-prev-btn">
+                    <Button type="button" variant="outline" onClick={previousStep} className="valuation-prev-btn" disabled={isSubmitting}>
                       Previous Step
                     </Button>
-                    <Button type="submit" className="valuation-next-btn">
-                      Get Valuation
+                    <Button type="submit" className="valuation-next-btn" disabled={isSubmitting}>
+                      {isSubmitting ? "Calculating..." : "Get Valuation"}
                     </Button>
                   </>
                 )}

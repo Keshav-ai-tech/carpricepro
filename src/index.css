@@ -250,9 +250,9 @@
 }
 
 .btn-outline-light:hover {
-  border-color: #0847F5;
-  color: #0847F5;
-  background-color: rgba(8, 71, 245, 0.04);
+  border-color: #0847F5 !important;
+  color: #0847F5 !important;
+  background-color: #EEF4FF !important;
 }
 
 /* ------------------------------------------------------------------
